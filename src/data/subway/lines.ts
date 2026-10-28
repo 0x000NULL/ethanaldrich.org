@@ -29,9 +29,7 @@ export const LINES: Line[] = [
     nameJa: "経歴線",
     color: "#E60012",
     express: true,
-    stationCodes: ["C-00", "C-01", "C-03"],
-    // C-00 → C-01 is (7,12)→(13,10): run east along gy=12, then climb 45°.
-    vias: [{ from: "C-00", to: "C-01", points: [{ gx: 11, gy: 12 }] }],
+    stationCodes: ["C-00", "C-01", "C-03", "C-04", "C-05", "C-06", "C-07", "C-08"],
   },
   {
     code: "P",
@@ -40,11 +38,9 @@ export const LINES: Line[] = [
     color: "#C9197F",
     stationCodes: [
       "P-01",
-      "P-02",
       "P-03",
       "P-04",
       "P-05",
-      "P-06",
       "P-07",
     ],
   },

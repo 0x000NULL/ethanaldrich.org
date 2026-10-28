@@ -12,18 +12,16 @@ import RecenterButton from "./RecenterButton";
 import ServiceAlertBanner from "./ServiceAlertBanner";
 import DepartureBoard from "./DepartureBoard";
 import A11yMapOutline from "./A11yMapOutline";
-import IntroSplash from "./IntroSplash";
 import StaticNetworkOutline from "./StaticNetworkOutline";
 
 /**
  * Top-level client shell. Owns the hydration gate, one-time initialization
- * (theme, intro, alerts, motion preference), and URL <-> selection sync for
+ * (theme, alerts, motion preference), and URL <-> selection sync for
  * shareable /?station=CODE deep links.
  */
 export default function SubwayShell() {
   const [mounted, setMounted] = useState(false);
   const initializeTheme = useNavStore((s) => s.initializeTheme);
-  const initializeIntro = useNavStore((s) => s.initializeIntro);
   const initializeAlerts = useNavStore((s) => s.initializeAlerts);
   const setReducedMotion = useNavStore((s) => s.setReducedMotion);
   const selectStation = useNavStore((s) => s.selectStation);
@@ -36,7 +34,6 @@ export default function SubwayShell() {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setMounted(true);
     initializeTheme();
-    initializeIntro();
     initializeAlerts();
 
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -51,7 +48,6 @@ export default function SubwayShell() {
     return () => mq.removeEventListener("change", onChange);
   }, [
     initializeTheme,
-    initializeIntro,
     initializeAlerts,
     setReducedMotion,
     selectStation,
@@ -106,7 +102,6 @@ export default function SubwayShell() {
         )}
         <StationPanel />
       </div>
-      <IntroSplash />
     </main>
   );
 }

@@ -13,7 +13,6 @@ beforeEach(() => {
     viewMode: "map",
     transform: IDENTITY,
     reducedMotion: false,
-    introSeen: false,
     dismissedAlerts: [],
   });
 });
@@ -60,23 +59,6 @@ describe("view", () => {
   it("records reduced-motion preference", () => {
     initial.setReducedMotion(true);
     expect(useNavStore.getState().reducedMotion).toBe(true);
-  });
-});
-
-describe("intro splash", () => {
-  it("dismissing persists to sessionStorage", () => {
-    initial.dismissIntro();
-    expect(useNavStore.getState().introSeen).toBe(true);
-    expect(sessionStorage.setItem).toHaveBeenCalledWith(
-      "aldrich-subway-intro-seen",
-      "true"
-    );
-  });
-
-  it("initializes from sessionStorage", () => {
-    vi.mocked(sessionStorage.getItem).mockReturnValue("true");
-    initial.initializeIntro();
-    expect(useNavStore.getState().introSeen).toBe(true);
   });
 });
 

@@ -9,10 +9,9 @@ const FOCUSABLE =
  * A stack of the currently-active traps, innermost last.
  *
  * Every trap listens on `document`, so without this a single Escape reaches all
- * of them. That is reachable today: `/?station=CODE` on a fresh session opens
- * StationPanel while IntroSplash is still unseen, so both mount trapped and one
- * Escape dismissed the splash AND the panel the deep link had just opened.
- * Only the topmost trap acts.
+ * of them. That was reachable when an intro splash and a deep-linked
+ * StationPanel mounted trapped together: one Escape closed both. Only the
+ * topmost trap acts.
  */
 const trapStack: symbol[] = [];
 

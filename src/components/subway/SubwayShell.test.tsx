@@ -2,16 +2,12 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, waitFor } from "@testing-library/react";
 import { useNavStore } from "@/store/nav-store";
 
-const INTRO_KEY = "aldrich-subway-intro-seen";
-
 beforeEach(() => {
   vi.stubGlobal(
     "fetch",
     vi.fn(() => Promise.resolve({ ok: true } as Response))
   );
   useNavStore.setState({ selectedStationCode: null, panelOpen: false });
-  // Skip the splash by default so map assertions aren't covered by the overlay.
-  sessionStorage.setItem(INTRO_KEY, "true");
   window.history.replaceState(null, "", "/");
 });
 
@@ -37,13 +33,6 @@ describe("SubwayShell", () => {
     await waitFor(() =>
       expect(useNavStore.getState().selectedStationCode).toBe("P-07")
     );
-  });
-
-  it("shows the intro splash when it has not been seen", async () => {
-    sessionStorage.removeItem(INTRO_KEY);
-    const { default: SubwayShell } = await import("./SubwayShell");
-    const { findByRole } = render(<SubwayShell />);
-    expect(await findByRole("dialog", { name: /ethan aldrich/i })).toBeTruthy();
   });
 
   it("renders the strip map instead of the SVG on small screens", async () => {

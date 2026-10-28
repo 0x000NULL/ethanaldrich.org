@@ -1,7 +1,7 @@
 /**
  * Single source of truth for who this site is about.
  *
- * The identity card, the intro splash, the server-rendered outline, the root
+ * The identity card, the server-rendered outline, the root
  * metadata, the JSON-LD `sameAs` block and the OG image all read from here, so
  * the name, title and links cannot drift apart across those six surfaces the way
  * they did when each one hardcoded its own copy.
@@ -13,6 +13,8 @@ export const PROFILE = {
   title: "Security, Infrastructure & Software Engineering",
   role: "Chief Technology Officer",
   location: "Las Vegas, NV",
+  /** What Ethan is looking for, shown first on the identity card. */
+  pitch: "Open to security leadership roles: Las Vegas, remote or relocation.",
   /** Plain-English, metaphor-free. This is the fallback for anyone who does not
    *  read the subway map as a subway map. */
   blurb:

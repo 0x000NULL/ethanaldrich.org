@@ -139,6 +139,10 @@ jobs:
             echo "::error::CSP allows unsafe-eval"
             exit 1
           fi
+          if grep -q "x-powered-by:" <<<"$headers"; then
+            echo "::error::x-powered-by header is exposed"
+            exit 1
+          fi
 
   lint:
     name: Lint

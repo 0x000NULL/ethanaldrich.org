@@ -46,8 +46,7 @@ describe("Station", () => {
   });
 
   it("dashes the ring for planned stations", () => {
-    // E-08 (PenTest+, result pending) flips to operational when that result lands.
-    const { container } = renderStation(getStation("E-08")!);
+    const { container } = renderStation(getStation("P-05")!); // Malware lab: planned
     const circle = container.querySelector("circle")!;
     expect(circle.getAttribute("stroke-dasharray")).toBeTruthy();
   });
@@ -60,7 +59,7 @@ describe("Station", () => {
     expect(circle.getAttribute("stroke-dasharray")).toBeNull(); // solid, not dashed
   });
 
-  it("renders a right-side label for the Weekend line", () => {
+  it("renders a Weekend line label", () => {
     const { getByText } = renderStation(getStation("W-01")!);
     expect(getByText("Honda Beat K24")).toBeTruthy();
   });

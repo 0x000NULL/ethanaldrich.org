@@ -40,7 +40,7 @@ export default function DepartureBoard() {
               className="board-type flex items-baseline justify-between gap-3 text-sm hover:text-white"
             >
               <span className="line-clamp-2">{p.title}</span>
-              <span className="flex-none text-[var(--metro-board-ink)]/60">{p.date.slice(0, 5)}</span>
+              <span className="flex-none text-[var(--metro-board-ink)]/60">{p.date.slice(0, 6) + p.date.slice(8)}</span>
             </a>
           </li>
         ))}

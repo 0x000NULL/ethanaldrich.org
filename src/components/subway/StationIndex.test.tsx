@@ -33,6 +33,11 @@ describe("StationIndex", () => {
     expect(getByRole("link", { name: /résumé/i })).toBeTruthy();
   });
 
+  it("says up front what Ethan is looking for", () => {
+    const { getByText } = render(<StationIndex />);
+    expect(getByText(/open to security leadership roles/i)).toBeTruthy();
+  });
+
   it("frames a line (changes the transform) when clicked", () => {
     const { getByText } = render(<StationIndex />);
     fireEvent.click(getByText("Projects Line"));

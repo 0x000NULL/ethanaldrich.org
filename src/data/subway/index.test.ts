@@ -81,14 +81,27 @@ describe("interchange topology", () => {
 });
 
 describe("line geometry resolution", () => {
-  it("inserts the Career via-corner between C-00 and C-01", () => {
-    const trunk = getTrunkPolyline("C");
-    // C-00, corner (11,12), C-01, C-03 → 4 vertices, 3 stations indexed.
+  it("inserts via-corners between stations", () => {
+    // No live line needs a corner today, so exercise vias on a synthetic one.
+    const [trunk] = resolveLinePolylines({
+      code: "C",
+      name: "x",
+      nameJa: "x",
+      color: "#000",
+      stationCodes: ["C-00", "C-01", "C-03"],
+      vias: [{ from: "C-00", to: "C-01", points: [{ gx: 0, gy: 1 }] }],
+    });
     expect(trunk.grid).toHaveLength(4);
-    expect(trunk.grid[1]).toEqual({ gx: 11, gy: 12 });
+    expect(trunk.grid[1]).toEqual({ gx: 0, gy: 1 });
     expect(trunk.stationVertex["C-00"]).toBe(0);
     expect(trunk.stationVertex["C-01"]).toBe(2);
     expect(trunk.stationVertex["C-03"]).toBe(3);
+  });
+
+  it("runs the Career line along the top band", () => {
+    const trunk = getTrunkPolyline("C");
+    expect(trunk.grid.every((p) => p.gy === 0)).toBe(true);
+    expect(Object.keys(trunk.stationVertex)).toHaveLength(8);
   });
 
   it("renders the Education MSCSIA branch", () => {

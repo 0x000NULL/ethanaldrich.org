@@ -11,7 +11,6 @@ export type { ThemeVariant };
 
 export type ViewMode = "map" | "strip";
 
-const INTRO_KEY = "aldrich-subway-intro-seen";
 const ALERTS_KEY = "aldrich-subway-dismissed-alerts";
 
 interface NavStore {
@@ -37,11 +36,6 @@ interface NavStore {
   // Motion preference (injected from the media query at mount).
   reducedMotion: boolean;
   setReducedMotion: (reduced: boolean) => void;
-
-  // Intro splash (once per session).
-  introSeen: boolean;
-  dismissIntro: () => void;
-  initializeIntro: () => void;
 
   // Service alerts.
   dismissedAlerts: string[];
@@ -77,18 +71,6 @@ export const useNavStore = create<NavStore>((set, get) => ({
 
   reducedMotion: false,
   setReducedMotion: (reduced) => set({ reducedMotion: reduced }),
-
-  introSeen: false,
-  dismissIntro: () => {
-    if (typeof window !== "undefined") {
-      sessionStorage.setItem(INTRO_KEY, "true");
-    }
-    set({ introSeen: true });
-  },
-  initializeIntro: () => {
-    if (typeof window === "undefined") return;
-    set({ introSeen: sessionStorage.getItem(INTRO_KEY) === "true" });
-  },
 
   dismissedAlerts: [],
   dismissAlert: (id) => {

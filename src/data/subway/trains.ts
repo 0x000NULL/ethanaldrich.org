@@ -10,7 +10,7 @@ export const TRAINS: Train[] = [
     lineCode: "E",
     fromCode: "E-06",
     toCode: "E-07",
-    nowServing: "PenTest+ result pending",
+    nowServing: "M.S. complete; full CompTIA security stack",
   },
   {
     id: "t-career",
@@ -23,7 +23,7 @@ export const TRAINS: Train[] = [
   {
     id: "t-proj",
     lineCode: "P",
-    fromCode: "P-06",
+    fromCode: "P-05",
     toCode: "P-07",
     nowServing: "Shipping & writing up projects",
   },

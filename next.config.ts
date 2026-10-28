@@ -72,6 +72,8 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  // Don't advertise the framework in an X-Powered-By header.
+  poweredByHeader: false,
   // Stop `next dev` from generating AGENTS.md.
   agentRules: false,
   pageExtensions: ["js", "jsx", "md", "mdx", "ts", "tsx"],

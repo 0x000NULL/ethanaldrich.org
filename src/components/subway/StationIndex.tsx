@@ -22,19 +22,18 @@ export default function StationIndex() {
 
   return (
     <aside
-      className="pointer-events-auto absolute left-5 top-5 z-10 w-fit max-w-[18rem] rounded-xl border bg-[var(--metro-panel)]/95 p-5 text-[var(--metro-ink)] shadow-lg backdrop-blur"
+      className="pointer-events-auto absolute left-5 top-5 z-10 w-fit max-w-[20rem] rounded-xl border bg-[var(--metro-panel)]/95 p-5 text-[var(--metro-ink)] shadow-lg backdrop-blur"
       style={{ borderColor: "var(--metro-border)" }}
       aria-label="Map legend"
     >
       <div className="flex items-start justify-between gap-3">
         <div>
-          {/* The page's one persistent h1. The intro splash used to own it, and
-              took it with it when dismissed, leaving the homepage headingless. */}
-          <h1 className="text-xl font-bold tracking-tight">{PROFILE.name}</h1>
-          <p className="text-xs leading-snug text-[var(--metro-ink-dim)]">
-            {PROFILE.title}
+          {/* The page's one persistent h1. */}
+          <h1 className="text-2xl font-bold tracking-tight">{PROFILE.name}</h1>
+          <p className="text-sm leading-snug text-[var(--metro-ink-dim)]">
+            {PROFILE.role} · {PROFILE.title}
           </p>
-          <p className="text-xs text-[var(--metro-ink-dim)]">{PROFILE.location}</p>
+          <p className="text-sm text-[var(--metro-ink-dim)]">{PROFILE.location}</p>
         </div>
         <button
           className="flex-none text-sm text-[var(--metro-ink-dim)] underline"
@@ -45,9 +44,20 @@ export default function StationIndex() {
         </button>
       </div>
 
-      {/* Outside the collapse so contact routes stay reachable when it's hidden. */}
+      <p className="mt-3 text-sm font-semibold leading-snug">{PROFILE.pitch}</p>
+      <a
+        href="/resume.pdf"
+        target="_blank"
+        rel="noopener noreferrer"
+        className="mt-3 block rounded-lg bg-[var(--metro-ink)] px-4 py-2 text-center text-sm font-semibold text-[var(--metro-panel)] hover:opacity-90"
+      >
+        Résumé (PDF) ↗
+      </a>
+
+      {/* Outside the collapse so contact routes stay reachable when it's hidden.
+          The résumé has its own button above, so it is left out here. */}
       <ul className="mt-2.5 flex flex-wrap gap-x-3 gap-y-1 text-sm">
-        {PROFILE_LINKS.map((l) => (
+        {PROFILE_LINKS.filter((l) => l.href !== "/resume.pdf").map((l) => (
           <li key={l.href}>
             <a
               href={l.href}
@@ -92,7 +102,7 @@ export default function StationIndex() {
             ))}
           </ul>
 
-          <div className="mt-3 border-t pt-2 text-xs leading-relaxed text-[var(--metro-ink-dim)]" style={{ borderColor: "var(--metro-border)" }}>
+          <div className="mt-3 border-t pt-2 text-sm leading-relaxed text-[var(--metro-ink-dim)]" style={{ borderColor: "var(--metro-border)" }}>
             <span className="font-semibold">Solid ring</span> = shipped ·{" "}
             <span className="font-semibold">dashed ring</span> = planned
           </div>

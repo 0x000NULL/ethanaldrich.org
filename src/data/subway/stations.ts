@@ -3,8 +3,8 @@ import type { Station } from "./types";
 /**
  * Hand-authored octolinear layout (validated by src/data/subway/index.test.ts).
  *
- * Grid bands: E (Education) gy=4 · P (Projects) gy=6 · C (Career) gy=10–12 ·
- * W (Weekend) gx=3 dashed downward. The E line starts at gx=-1 so the earned
+ * Grid bands: C (Career) gy=0 · E (Education) gy=4 · P (Projects) gy=6 ·
+ * W (Weekend) gy=9, dashed, branching 45° off P-01. The E line starts at gx=-1 so the earned
  * certifications fit to the left of the Security+ ↔ P-04 interchange, which is
  * pinned at gx=9 by the peanut spacing rule.
  *
@@ -131,9 +131,10 @@ export const STATIONS: Station[] = [
     nameJa: "ペンテスト＋",
     lineCodes: ["E"],
     grid: { gx: 13, gy: 4 },
-    status: "planned",
+    status: "operational",
+    dates: "Oct 2026",
     summary:
-      "CompTIA PenTest+: scoping and planning, reconnaissance, exploitation, and — the part that matters most day to day — writing findings up so someone can act on them. Exam sat September 2026; result pending.",
+      "CompTIA PenTest+, earned October 2026: scoping and planning, reconnaissance, exploitation, and — the part that matters most day to day — writing findings up so someone can act on them.",
     stack: [
       "Scoping & planning",
       "Reconnaissance",
@@ -242,21 +243,11 @@ export const STATIONS: Station[] = [
     lineCodes: ["P"],
     grid: { gx: 3, gy: 6 },
     status: "operational",
-    labelSide: "above", // keep the downward Weekend spur clear of the label
+    labelSide: "above", // keep the Weekend spur clear of the label
     hasBody: true,
     summary: "Proxmox VE cluster hosting dozens of self-hosted services.",
     dates: "2020 to Present",
     stack: ["Proxmox VE", "Docker", "LXC", "Tailscale", "Nginx"],
-  },
-  {
-    code: "P-02",
-    name: "DGX Spark Cluster",
-    nameJa: "DGXクラスタ",
-    lineCodes: ["P"],
-    grid: { gx: 5, gy: 6 },
-    status: "planned",
-    summary: "Planned local inference cluster — vLLM + agent orchestration.",
-    stack: ["vLLM", "CUDA", "Kubernetes"],
   },
   {
     code: "P-03",
@@ -304,16 +295,6 @@ export const STATIONS: Station[] = [
     stack: ["QEMU/KVM", "Linux", "Network isolation"],
   },
   {
-    code: "P-06",
-    name: "Stratux ADS-B",
-    nameJa: "ADS-B受信機",
-    lineCodes: ["P"],
-    grid: { gx: 13, gy: 6 },
-    status: "planned",
-    summary: "Planned Stratux ADS-B receiver build for aircraft tracking.",
-    stack: ["SDR", "Raspberry Pi", "Stratux"],
-  },
-  {
     code: "P-07",
     name: "Montr Signage",
     nameJa: "モントル",
@@ -335,7 +316,7 @@ export const STATIONS: Station[] = [
     name: "Starbucks",
     nameJa: "スターバックス",
     lineCodes: ["C"],
-    grid: { gx: 7, gy: 12 },
+    grid: { gx: -1, gy: 0 },
     status: "operational",
     summary:
       "Assistant Store Manager — the four years before the line turned technical.",
@@ -346,7 +327,7 @@ export const STATIONS: Station[] = [
     name: "Malco / Budget",
     nameJa: "マルコ社",
     lineCodes: ["C"],
-    grid: { gx: 13, gy: 10 },
+    grid: { gx: 2, gy: 0 },
     status: "operational",
     hasBody: true,
     summary:
@@ -371,9 +352,8 @@ export const STATIONS: Station[] = [
     name: "Twelve Management",
     nameJa: "トゥエルブ社",
     lineCodes: ["C"],
-    grid: { gx: 17, gy: 10 },
+    grid: { gx: 5, gy: 0 },
     status: "operational",
-    terminus: true,
     express: true,
     hasBody: true,
     summary:
@@ -383,13 +363,72 @@ export const STATIONS: Station[] = [
     links: [{ label: "Résumé (PDF)", href: "/resume.pdf" }],
   },
 
+  // Milestones of the CTO run, each a resume bullet. No dates: these ran in
+  // parallel across 2021 to present, and a guessed year would be invented.
+  {
+    code: "C-04",
+    name: "Security Operations",
+    nameJa: "セキュリティ運用",
+    lineCodes: ["C"],
+    grid: { gx: 8, gy: 0 },
+    status: "operational",
+    summary:
+      "Sole responder for 314 employees across eight sites: Wazuh, Suricata and Zeek for detection, Graylog and Elasticsearch for aggregation, Microsoft Defender and Sentinel on the Windows and Azure estate, plus forensic investigation of suspect endpoints.",
+    stack: ["Wazuh", "Suricata", "Zeek", "Defender", "Sentinel", "Forensics"],
+  },
+  {
+    code: "C-05",
+    name: "PCI DSS Compliance",
+    nameJa: "PCI DSS準拠",
+    lineCodes: ["C"],
+    grid: { gx: 11, gy: 0 },
+    status: "operational",
+    summary:
+      "Own PCI DSS across every payment system: recurring audits, vulnerability remediation cycles and defence of a live cardholder data environment, backed by AD hardening and network segmentation.",
+    stack: ["PCI DSS", "Active Directory", "Group Policy", "VLAN segmentation"],
+  },
+  {
+    code: "C-06",
+    name: "Paperless Platform",
+    nameJa: "ペーパーレス基盤",
+    lineCodes: ["C"],
+    grid: { gx: 14, gy: 0 },
+    status: "operational",
+    summary:
+      "The distributed application stack that replaced paper company-wide: digital check-in/check-out at ~5,600 transactions a day, claims management, vehicle inspections and a rental workflow engine, on DigitalOcean Kubernetes.",
+    stack: ["Node.js", "Express", "MongoDB", "Nginx", "Kubernetes"],
+  },
+  {
+    code: "C-07",
+    name: "Maverik Mainframe API",
+    nameJa: "メインフレームAPI",
+    lineCodes: ["C"],
+    grid: { gx: 17, gy: 0 },
+    status: "operational",
+    summary:
+      "Maverik: a C#/.NET API wrapper over the mainframe rental platform's Bluezone HLLAPI interface, improving operational efficiency by 85%.",
+    stack: ["C#", ".NET", "HLLAPI"],
+  },
+  {
+    code: "C-08",
+    name: "MCP Data Servers",
+    nameJa: "MCPサーバー",
+    lineCodes: ["C"],
+    grid: { gx: 20, gy: 0 },
+    status: "operational",
+    terminus: true,
+    summary:
+      "Internal Model Context Protocol servers putting the rental, fleet-reporting and rate-management SQL Server databases behind an agent-callable interface.",
+    stack: ["MCP", "SQL Server", "Python"],
+  },
+
   // ───────────────────────── W — Weekend (dashed spur off P-01) ─────────────────────
   {
     code: "W-01",
     name: "Honda Beat K24",
     nameJa: "ホンダ・ビート",
     lineCodes: ["W"],
-    grid: { gx: 3, gy: 8 },
+    grid: { gx: 6, gy: 9 },
     status: "operational",
     summary: "Mid-engine K24 swap targeting 200+ HP.",
   },
@@ -398,7 +437,8 @@ export const STATIONS: Station[] = [
     name: "AE101 Levin",
     nameJa: "カローラ・レビン",
     lineCodes: ["W"],
-    grid: { gx: 3, gy: 10 },
+    grid: { gx: 10, gy: 9 },
+    labelBand: "near", // stops are 4 apart, so no need to stagger
     status: "operational",
     summary: "1992 Toyota Corolla Levin SJ — 4A-GE 20V Silvertop, JDM import.",
   },
@@ -407,7 +447,7 @@ export const STATIONS: Station[] = [
     name: "Racecar Build",
     nameJa: "レーシングカー",
     lineCodes: ["W"],
-    grid: { gx: 3, gy: 12 },
+    grid: { gx: 14, gy: 9 },
     status: "planned",
     summary: "Twin-charged K24 in a 4130 chromoly space frame — early fabrication.",
   },

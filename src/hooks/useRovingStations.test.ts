@@ -24,7 +24,7 @@ describe("rove", () => {
 describe("useRovingStations", () => {
   const groups: RovingGroup[] = [
     { lineCode: "E", codes: ["E-01", "E-02", "E-03"] },
-    { lineCode: "P", codes: ["P-01", "P-02"] },
+    { lineCode: "P", codes: ["P-01", "P-03"] },
   ];
 
   it("starts with the first station tabbable in each group", () => {

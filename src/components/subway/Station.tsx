@@ -12,9 +12,8 @@ export type LabelBand = "near" | "far";
 function labelSide(lineCode: LineCode): LabelSide {
   switch (lineCode) {
     case "E":
+    case "C": // Career runs along the top edge, so its labels go above
       return "above";
-    case "W":
-      return "right";
     default:
       return "below";
   }
@@ -23,17 +22,17 @@ function labelSide(lineCode: LineCode): LabelSide {
 /** Two-line label geometry, staggered into near/far rows to avoid collisions. */
 function labelLayout(side: LabelSide, band: LabelBand, r: number) {
   const far = band === "far";
-  // SUB_GAP clears the 13u name. The far offsets below must clear a whole
+  // SUB_GAP clears the 16u name. The far offsets below must clear a whole
   // two-line block (name + gap + sub) so a far label never lands on a
   // neighbouring station's near label — which is what used to collide on the
   // Projects line around "Security Observability Stack".
-  const SUB_GAP = 15;
+  const SUB_GAP = 17;
   if (side === "above") {
-    const nameY = far ? -(r + 46) : -(r + 11);
+    const nameY = far ? -(r + 54) : -(r + 12);
     return { x: 0, nameY, subY: nameY - SUB_GAP, anchor: "middle" as const };
   }
   if (side === "below") {
-    const nameY = far ? r + 56 : r + 16;
+    const nameY = far ? r + 64 : r + 18;
     return { x: 0, nameY, subY: nameY + SUB_GAP, anchor: "middle" as const };
   }
   return { x: r + 9, nameY: -3, subY: 12, anchor: "start" as const };
@@ -108,7 +107,7 @@ export default function Station({
         className="board-type"
         textAnchor="middle"
         dominantBaseline="central"
-        fontSize={11}
+        fontSize={12}
         fontWeight={700}
         fill="var(--metro-ink)"
       >
@@ -119,7 +118,7 @@ export default function Station({
         x={label.x}
         y={label.nameY}
         textAnchor={label.anchor}
-        fontSize={13}
+        fontSize={16}
         fontWeight={600}
         fill="var(--metro-ink)"
       >
@@ -129,7 +128,7 @@ export default function Station({
         x={label.x}
         y={label.subY}
         textAnchor={label.anchor}
-        fontSize={10}
+        fontSize={12}
         fontWeight={400}
         fill="var(--metro-ink-dim)"
       >

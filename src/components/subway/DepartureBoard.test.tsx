@@ -23,6 +23,8 @@ describe("DepartureBoard", () => {
     expect(await findByText("Building Montr")).toBeTruthy();
     const link = (await findByText("Building Montr")).closest("a");
     expect(link?.getAttribute("href")).toBe("/blog/montr-signage");
+    // The year is shown, so a stale post doesn't pass for a recent one.
+    expect(await findByText("04-09-26")).toBeTruthy();
   });
 
   it("renders nothing when the fetch fails", async () => {

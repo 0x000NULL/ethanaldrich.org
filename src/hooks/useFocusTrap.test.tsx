@@ -77,9 +77,8 @@ describe("useFocusTrap", () => {
   /**
    * Regression: every trap listens on `document`, so before the trap stack a
    * single Escape fired every active onClose. That was reachable in production
-   * via `/?station=CODE` on a fresh session, which mounts StationPanel while
-   * IntroSplash is still unseen — one Escape dismissed the splash *and* the
-   * panel the deep link had just opened.
+   * when the (since removed) intro splash and a deep-linked panel were both
+   * open — one Escape dismissed both.
    */
   describe("nested traps", () => {
     it("routes Escape only to the innermost trap", () => {
