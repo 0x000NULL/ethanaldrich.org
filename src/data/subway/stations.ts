@@ -423,6 +423,8 @@ export const STATIONS: Station[] = [
   },
 
   // ───────────────────────── W — Weekend (dashed spur off P-01) ─────────────────────
+  // Keep these in trunk order (lines.ts): list views and the alternating label rows
+  // follow array order, and the stops are only 2 apart.
   {
     code: "W-01",
     name: "Honda Beat K24",
@@ -433,14 +435,46 @@ export const STATIONS: Station[] = [
     summary: "Mid-engine K24 swap targeting 200+ HP.",
   },
   {
+    code: "W-04",
+    name: "PISTON",
+    nameJa: "ピストン",
+    lineCodes: ["W"],
+    grid: { gx: 8, gy: 9 },
+    status: "in-progress", // early alpha, no build posted
+    summary:
+      "Engine dyno simulator in C++17 for four-stroke engines, run from the command line. Early alpha: its numbers are not validated.",
+    stack: ["C++17", "CMake", "ImGui"],
+    links: [
+      {
+        label: "PISTON: engine dyno simulator",
+        href: "https://projects.ethanaldrich.net/piston/",
+      },
+    ],
+  },
+  {
     code: "W-02",
     name: "AE101 Levin",
     nameJa: "カローラ・レビン",
     lineCodes: ["W"],
     grid: { gx: 10, gy: 9 },
-    labelBand: "near", // stops are 4 apart, so no need to stagger
     status: "operational",
     summary: "1992 Toyota Corolla Levin SJ — 4A-GE 20V Silvertop, JDM import.",
+  },
+  {
+    code: "W-05",
+    name: "Fruit Basket",
+    nameJa: "フルーツバスケット",
+    lineCodes: ["W"],
+    grid: { gx: 12, gy: 9 },
+    status: "operational",
+    summary:
+      "Fourteen released console emulators, one fruit for each console, from the Atari 2600 to the PS2 and PSP, with a launcher that installs and updates them.",
+    links: [
+      {
+        label: "Fruit Basket: emulators and recompilers, one per console",
+        href: "https://projects.ethanaldrich.net/fruit-basket/",
+      },
+    ],
   },
   {
     code: "W-03",
@@ -450,5 +484,31 @@ export const STATIONS: Station[] = [
     grid: { gx: 14, gy: 9 },
     status: "planned",
     summary: "Twin-charged K24 in a 4130 chromoly space frame — early fabrication.",
+  },
+  {
+    code: "W-06",
+    name: "GTA VI Modding Tools",
+    nameJa: "MODツール",
+    lineCodes: ["W"],
+    grid: { gx: 16, gy: 9 },
+    status: "operational",
+    hasBody: true,
+    summary:
+      "Three tools for GTA VI: ViceHook (script hook, .asi loader and trainer for offline story mode), vicerpf (RPF9 archive tool) and a browser save editor.",
+    stack: ["Rust", "Python", "MCP", "MinHook"],
+    links: [
+      {
+        label: "ViceHook: GTA VI script hook, .asi loader and trainer",
+        href: "https://projects.ethanaldrich.net/vicehook/",
+      },
+      {
+        label: "vicerpf: tool for GTA VI RPF9 archives",
+        href: "https://projects.ethanaldrich.net/vicerpf/",
+      },
+      {
+        label: "GTA VI save editor: runs in the browser",
+        href: "https://projects.ethanaldrich.net/gta6-save-editor/",
+      },
+    ],
   },
 ];

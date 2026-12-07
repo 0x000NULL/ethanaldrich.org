@@ -51,7 +51,7 @@ export const LINES: Line[] = [
     color: "#7A8B99",
     dashed: true,
     // Begins at the P-01 junction so the spur reads as a branch off Projects.
-    stationCodes: ["P-01", "W-01", "W-02", "W-03"],
+    stationCodes: ["P-01", "W-01", "W-04", "W-02", "W-05", "W-03", "W-06"],
   },
 ];
 

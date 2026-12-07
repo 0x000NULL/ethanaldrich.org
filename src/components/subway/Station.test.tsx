@@ -52,7 +52,7 @@ describe("Station", () => {
   });
 
   it("renders in-progress stations like normal stops (white fill, solid ring)", () => {
-    // No station is in progress right now, so force one.
+    // Force the status so this does not depend on which stations are in progress.
     const { container } = renderStation({ ...getStation("E-13")!, status: "in-progress" });
     const circle = container.querySelector("circle")!;
     expect(circle.getAttribute("fill")).toBe("var(--metro-roundel)");

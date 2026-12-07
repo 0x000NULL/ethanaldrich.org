@@ -1,0 +1,64 @@
+---
+title: Case study
+---
+
+## Three tools for one game build
+
+**ViceHook**, **vicerpf** and a browser **save editor** are three separate tools
+for GTA VI. All three target the game's Xbox Series build v1.0.2.1 running under
+the VIctory layer: one loads plugins into the running game, one opens the game's
+archives and one edits its saves.
+
+## ViceHook: plugins inside the running game
+
+[ViceHook](https://projects.ethanaldrich.net/vicehook/) is a script hook, `.asi`
+loader and trainer for offline story mode. A plugin registers a script, loops
+with a wait between frames and calls the game's native functions.
+
+It finds those functions without hard-coded addresses. GTA VI's natives have no
+name hashes: each handler carries its own 64-bit id. ViceHook reads the ids from
+the game's code at start and binds 6,820 natives by id.
+
+It ships with **ViceMenu** (a trainer menu), an in-game console for calling
+natives by name, a tracer for the game's own native calls, plugin hot reload and
+an SDK. Hooking uses **MinHook**, and the native names, ids and types come from
+the GTA VI NativeDB from ScriptHook VI (CC BY 4.0). Version 0.3.2 runs on
+Windows x64, and the code is MIT licensed.
+
+## vicerpf: the archive format, decoded
+
+[vicerpf](https://projects.ethanaldrich.net/vicerpf/) reads GTA VI's RPF9
+archives. It decrypts the archive tables and file data, decompresses them and
+walks nested archives, so the game's files can be listed, searched, extracted,
+mounted as a read-only drive, compared between builds and repacked.
+
+The format is **AES-256** over the tables and the file data, an **RSA-2048**
+signature over the tables, and zlib chunks. The whole format is written up in
+FORMAT.txt on the project page, with the executable addresses each part was
+decoded from.
+
+All 22 archives and their 4,351 nested ones open, and every archive's signature
+verifies. The keys are read from the user's own copy of the game when the tool
+runs; nothing from the game ships with it. It comes as a command-line tool, a
+terminal browser, a **Rust** crate, a **Python** module and an **MCP** server.
+Version 0.2.1 runs on Windows, macOS and Linux, and the source is MIT licensed.
+
+## Save editor: in the browser, nothing uploaded
+
+The [GTA VI save editor](https://projects.ethanaldrich.net/gta6-save-editor/) is
+one page that runs entirely in the browser; nothing loaded into it is uploaded.
+The story save is a JSON document of 82 named blocks. Every field is typed from
+the game's own save schema, so values are checked against their type. Edited
+saves have been loaded in the game, and the save format is documented in
+FORMAT.txt on the project page.
+
+## Honest scope
+
+These are personal projects for one build of one game. ViceHook and vicerpf
+contain no game code or data: each needs the user's own copy of the game.
+ViceHook is for offline story mode only. A repacked archive cannot carry a valid
+signature: the game opens one through the mod loader in vicerpf's source, which
+turns the game's archive signature check off while the loader is installed. None
+of this is affiliated with Rockstar Games, Take-Two or VIctory. The versions are
+early (0.3.2 and 0.2.1), and the project pages say what has been tested in the
+game.

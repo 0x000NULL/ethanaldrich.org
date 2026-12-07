@@ -32,7 +32,9 @@ describe("network config", () => {
 
   it("returns only stations physically on a line (junctions excluded)", () => {
     const w = getStationsForLine("W").map((s) => s.code);
-    expect(w).toEqual(["W-01", "W-02", "W-03"]);
+    expect(w).toEqual(["W-01", "W-04", "W-02", "W-05", "W-03", "W-06"]);
+    // List views follow array order and the map follows the trunk: keep them the same.
+    expect(getLine("W")!.stationCodes.slice(1)).toEqual(w);
     // P-01 is the W junction but belongs to P, not W.
     expect(w).not.toContain("P-01");
   });
