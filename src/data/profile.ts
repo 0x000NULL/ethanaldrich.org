@@ -72,6 +72,11 @@ export const PROFILE_LINKS: ProfileLink[] = [
     href: "https://www.linkedin.com/in/ethan-aldrich",
     external: true,
   },
+  {
+    label: "Projects",
+    href: "https://projects.ethanaldrich.net/",
+    external: true,
+  },
   { label: "Writing", href: "/blog" },
   { label: "Email", href: `mailto:${PROFILE.email}` },
 ];
@@ -80,4 +85,5 @@ export const PROFILE_LINKS: ProfileLink[] = [
 export const PROFILE_SAME_AS: string[] = [
   "https://github.com/0x000NULL",
   "https://www.linkedin.com/in/ethan-aldrich",
+  "https://projects.ethanaldrich.net/",
 ];
