@@ -468,11 +468,15 @@ export const STATIONS: Station[] = [
     grid: { gx: 12, gy: 9 },
     status: "operational",
     summary:
-      "Fourteen released console emulators, one fruit for each console, from the Atari 2600 to the PS2 and PSP, with a launcher that installs and updates them.",
+      "Fruit Basket: 14 console emulators and one launcher for Windows, macOS and Linux; no BIOS files needed. One fruit for each console, from the Atari 2600 to the PS2 and PSP; the launcher installs and updates them.",
     links: [
       {
         label: "Fruit Basket: emulators and recompilers, one per console",
         href: "https://projects.ethanaldrich.net/fruit-basket/",
+      },
+      {
+        label: "Fruit Basket launcher download",
+        href: "https://projects.ethanaldrich.net/fruit-basket/launcher/",
       },
     ],
   },
@@ -494,7 +498,7 @@ export const STATIONS: Station[] = [
     status: "operational",
     hasBody: true,
     summary:
-      "Three tools for GTA VI: ViceHook (script hook, .asi loader and trainer for offline story mode), vicerpf (RPF9 archive tool) and a browser save editor.",
+      "Three tools for GTA VI: ViceHook (script hook, .asi loader and trainer for offline story mode), vicerpf (RPF9 archive tool) and a browser save editor. 2,100+ ViceHook and 900+ vicerpf downloads (December 2026).",
     stack: ["Rust", "Python", "MCP", "MinHook"],
     links: [
       {

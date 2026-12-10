@@ -54,11 +54,13 @@ const securityHeaders = [
       // build-time Shiki highlighting in mdxOptions emits inline style="color:…"
       // token spans. Removing either needs nonce plumbing through middleware.
       // No 'unsafe-eval' anywhere: the animation layer is hand-rolled rAF.
-      "script-src 'self' 'unsafe-inline'",
+      // Cloudflare Web Analytics: the edge injects the beacon script, which
+      // reports to cloudflareinsights.com. Nothing in the code loads it.
+      "script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com",
       "style-src 'self' 'unsafe-inline'",
       "img-src 'self' data: blob:",
       "font-src 'self'",
-      "connect-src 'self'",
+      "connect-src 'self' https://cloudflareinsights.com",
       "frame-ancestors 'none'",
       "frame-src 'none'",
       "object-src 'none'",
