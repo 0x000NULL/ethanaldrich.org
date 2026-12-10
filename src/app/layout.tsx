@@ -109,6 +109,18 @@ export default function RootLayout({
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
+        {/* Cloudflare Web Analytics: cookieless page views. The site token is
+            public by design. The DNS record is not proxied by our own zone
+            (DigitalOcean fronts the app), so Cloudflare cannot inject this at
+            the edge; the CSP allows its two hosts. Production only, so dev and
+            e2e runs do not report. */}
+        {process.env.NODE_ENV === "production" && (
+          <script
+            defer
+            src="https://static.cloudflareinsights.com/beacon.min.js"
+            data-cf-beacon='{"token": "44e5b341a6204886ba73f28030ff2cac"}'
+          />
+        )}
       </head>
       <body>{children}</body>
     </html>
