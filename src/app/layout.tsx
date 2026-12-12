@@ -9,7 +9,8 @@ import {
 import { themes } from "@/lib/themes";
 
 const TAGLINE = PROFILE.title;
-const TITLE = `${PROFILE.name} | ${TAGLINE}`;
+// The city goes in the title: another Ethan Aldrich owns the bare name in search.
+const TITLE = `${PROFILE.name}, ${PROFILE.city} | ${TAGLINE}`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(PROFILE.site),

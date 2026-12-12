@@ -498,7 +498,7 @@ export const STATIONS: Station[] = [
     status: "operational",
     hasBody: true,
     summary:
-      "Three tools for GTA VI: ViceHook (script hook, .asi loader and trainer for offline story mode), vicerpf (RPF9 archive tool) and a browser save editor. 2,100+ ViceHook and 900+ vicerpf downloads (December 2026).",
+      "Three tools for GTA VI: ViceHook (script hook, .asi loader and trainer for offline story mode), vicerpf (RPF9 archive tool) and a browser save editor. 5,000+ ViceHook and 2,500+ vicerpf downloads (December 2026).",
     stack: ["Rust", "Python", "MCP", "MinHook"],
     links: [
       {
