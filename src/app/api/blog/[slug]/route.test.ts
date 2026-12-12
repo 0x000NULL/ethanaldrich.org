@@ -1,3 +1,5 @@
+// @vitest-environment node
+// A server route: Shiki loads its WASM through Blob.stream(), which jsdom's Blob lacks.
 import { describe, it, expect } from "vitest";
 import { GET } from "./route";
 
