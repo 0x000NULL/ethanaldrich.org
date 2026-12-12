@@ -8,6 +8,10 @@ import {
 } from "@/data/profile";
 import { themes } from "@/lib/themes";
 
+// Pages are otherwise sent with s-maxage of a year, and the CDN in front kept a
+// two-day-old homepage across deploys. Five minutes, then a background refresh.
+export const revalidate = 300;
+
 const TAGLINE = PROFILE.title;
 // The city goes in the title: another Ethan Aldrich owns the bare name in search.
 const TITLE = `${PROFILE.name}, ${PROFILE.city} | ${TAGLINE}`;

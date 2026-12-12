@@ -78,6 +78,9 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   // Stop `next dev` from generating AGENTS.md.
   agentRules: false,
+  // With the layout's revalidate, a CDN may serve a page at most an hour old
+  // (s-maxage=300, stale-while-revalidate=3300) instead of up to a year.
+  expireTime: 3600,
   pageExtensions: ["js", "jsx", "md", "mdx", "ts", "tsx"],
   async headers() {
     return [
