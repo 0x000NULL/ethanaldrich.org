@@ -73,6 +73,17 @@ const securityHeaders = [
   ...transportHeaders,
 ];
 
+const PROJECTS_SITE = "https://projects.ethanaldrich.net";
+/** Top-level folders of projects.ethanaldrich.net; none is a route here. */
+const PROJECT_PATHS = [
+  "fruit-basket",
+  "vicehook",
+  "vicerpf",
+  "gta6-save-editor",
+  "piston",
+  "open-source",
+];
+
 const nextConfig: NextConfig = {
   // Don't advertise the framework in an X-Powered-By header.
   poweredByHeader: false,
@@ -82,6 +93,14 @@ const nextConfig: NextConfig = {
   // (s-maxage=300, stale-while-revalidate=3300) instead of up to a year.
   expireTime: 3600,
   pageExtensions: ["js", "jsx", "md", "mdx", "ts", "tsx"],
+  // ethanaldrich.net serves this site too, and people type project paths on
+  // it (ethanaldrich.net/vicehook); those live on projects.ethanaldrich.net.
+  async redirects() {
+    return PROJECT_PATHS.flatMap((p) => [
+      { source: `/${p}`, destination: `${PROJECTS_SITE}/${p}/`, permanent: true },
+      { source: `/${p}/:path*`, destination: `${PROJECTS_SITE}/${p}/:path*`, permanent: true },
+    ]);
+  },
   async headers() {
     return [
       {
