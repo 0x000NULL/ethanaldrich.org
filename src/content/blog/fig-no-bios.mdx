@@ -1,16 +1,15 @@
 ---
 id: "fig-no-bios"
-date: "12-10-2026"
+date: "12-12-2026"
 title: "Writing a PlayStation emulator that needs no BIOS"
-description: "How Fig boots PlayStation discs with no BIOS file: direct boot, a high-level emulated kernel laid out where games expect it, decoys for the kernel patches games apply, and the seven discs that now reach gameplay."
+description: "How Fig boots PlayStation discs with no BIOS file: direct boot, a high-level kernel laid out where games expect it, and decoys for the patches games apply."
 author: "Ethan Aldrich"
-draft: true
 tags: ["emulation", "rust", "playstation", "reverse-engineering"]
 ---
 
-[Fig](https://github.com/0x000NULL/fig) is a PlayStation emulator I wrote from
-scratch in Rust. It is No. 4 of
-[Fruit Basket](https://projects.ethanaldrich.net/fruit-basket/): 14 console
+[Fig](https://github.com/0x000NULL/fig) is a PlayStation emulator I built in
+Rust. It is No. 4 of
+[Fruit Basket](https://projects.ethanaldrich.net/fruit-basket/): 15 console
 emulators and one launcher for Windows, macOS and Linux, with no BIOS files
 needed. For most consoles that last part is easy. For the PlayStation it is the
 whole problem, because on that machine the BIOS is not just a boot ROM. It is the
@@ -75,9 +74,9 @@ possible to test the kernel long before any game ran.
 ## A kernel in its own BIOS window
 
 The harder half is the kernel. Fig keeps its own 512 KB window at `BFC00000h`,
-but what's in it is Fig's, not Sony's: exception vectors, the header fields
-psx-spx lists (so code that peeks at them reads sane values, including a version
-string that says "Fig HLE kernel"), and a set of trampolines.
+but what's in it is Fig's, not Sony's: the header fields psx-spx lists (so code
+that peeks at them reads sane values, including a version string that says "Fig
+HLE kernel"), the kernel's character-set glyphs, and a set of trampolines.
 
 A trampoline is one instruction. Fig uses primary opcode `3Fh`, which doesn't
 exist on the R3000A, as a trap carrying a 20-bit function code, and the CPU
@@ -87,10 +86,11 @@ Rust. A game can't trigger it from its own code.
 
 The important design decision was where to put the kernel's guest-visible data.
 High-level emulation could have intercepted every call and kept all its state on
-the Rust side. Instead, Fig lays out the structures exactly where psx-spx says
-the real kernel keeps them:
+the Rust side. Instead, Fig lays out the structures where psx-spx says the real
+kernel keeps them, or where the kernel's own pointers lead:
 
-- the A, B and C vectors and the exception vector at `80h`;
+- the A, B and C vectors at `A0h`, `B0h` and `C0h`, and the exception vector at
+  `80h`;
 - the A function table at `200h`, and the B and C tables in kernel RAM, each
   entry pointing at a trampoline, so if a game patches an entry, the patch is
   honoured;
@@ -106,9 +106,9 @@ with its return address at a return trampoline, and the kernel's unfinished work
 waits on a stack of tasks until it comes back.
 
 Even the kernel's Japanese character sets are covered: the kernel hands out
-glyphs from a ROM font through `Krom2RawAdd`. Fig's glyphs come from k14, the public-domain JIS
-X 0208 font in X.Org's font-misc-misc, built into the same layout and code
-ranges. Sony's font is never used.
+glyphs from a ROM font through `Krom2RawAdd`. Fig's glyphs come from k14, the
+public-domain JIS X 0208 font in X.Org's font-misc-misc, built into the same
+layout and code ranges. Sony's font is never used.
 
 ──────────────────────────────────────────────────────────
 
@@ -119,8 +119,8 @@ games that reach into the kernel and change it.
 
 Several well-known games patch the kernel, using the B-table calls
 that return the addresses of the B and C tables. psx-spx documents the known
-patch sequences. They locate the exception handler through the C table, check
-its code, and copy new code over parts of it.
+patch sequences. They locate the exception handler through the C table, some
+check its code first, and they copy new code over parts of it.
 
 Fig's exception handling is native, so there's no handler body in RAM to patch.
 Before I dealt with that, Final Fantasy VII ran its early memory-card interrupt
@@ -147,7 +147,7 @@ written down in `docs/COMPAT.md` with the game that taught it.
 ## What was hard: where the documentation stops
 
 The memory card driver is high-level emulated too, and psx-spx leaves a few
-details open. Two of them were settled by games:
+details open. Games settled three of them; two make the point:
 
 - **Asynchronous writes return 0.** psx-spx gives write's result only as "number
   of bytes written". Spyro's save code loops until an asynchronous `write` returns
@@ -171,13 +171,13 @@ SingleStepTests, comparing every register, the branch and load delay state, and
 the bytes stored.
 
 **Hardware-recorded test programs.** JaCzekanski's ps1-tests ship logs recorded
-on a real console. Several of them, such as the coprocessor tests, print exactly
-their hardware logs running on Fig's kernel, which exercises exception chains,
-thread control blocks and `printf` along the way. One test reads the first opcode
-of Sony's BIOS, which Fig's window never holds; those lines are counted and marked
-not applicable rather than faked.
+on a real console. Several of them, such as cpu/cop and cpu/code-in-io, print
+exactly their hardware logs running on Fig's kernel, which exercises exception
+chains, thread control blocks and `printf` along the way. One test reads the
+first opcode of Sony's BIOS, which Fig's window never holds; those lines are
+counted and marked not applicable rather than faked.
 
-**Fig's own test programs.** I wrote EXEs against PSn00bSDK that check the kernel
+**Fig's own test programs.** I built EXEs against PSn00bSDK that check the kernel
 from inside the guest: 80 of 80 self-checks pass.
 
 For games, each title has frame checkpoints pinned in `tests/compat.toml`, and a
@@ -189,8 +189,8 @@ checkpoint is pinned only after its screenshot has been reviewed.
 
 Per the compatibility list on the
 [project page](https://projects.ethanaldrich.net/fruit-basket/fig/), all seven
-discs checked reach gameplay, from power-on through Fig's own kernel with no BIOS
-file:
+titles checked (six games; Spyro the Dragon's US and PAL releases each have a
+row) reach gameplay, from power-on through Fig's own kernel with no BIOS file:
 
 | Game | Serial | How far |
 | --- | --- | --- |

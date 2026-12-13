@@ -1,24 +1,24 @@
 ---
 id: "rpf9-format"
-date: "12-10-2026"
+date: "12-12-2026"
 title: "Reverse-engineering GTA VI's RPF9 archive format"
-description: "How GTA VI packs 1.25 million files into RPF9 archives: the header, the hashed column tables, the encrypted table of contents, the four storage forms, and what it took for vicerpf to read them and write them back."
+description: "How GTA VI packs 1.25 million files into RPF9 archives: a columnar, encrypted, signed table of contents, four storage forms, and how vicerpf writes them back."
 author: "Ethan Aldrich"
-draft: true
 tags: ["reverse-engineering", "rust", "file-formats", "gta-vi"]
 ---
 
 Every file GTA VI loads comes out of an RPF archive. On the Xbox Series build I
 worked from (1.0.2.1) that is 22 archives on disk, 4,373 once you count the
 archives nested inside them, holding 1,255,039 entries and 209 GB. The format
-is RPF9, and to work with it I took it apart and wrote
+is RPF9, and to work with it I took it apart and built
 [vicerpf](https://github.com/0x000NULL/vicerpf), an OpenIV-style tool that reads
 and writes it.
 
 This post is about the file format: how an archive is laid out, how it hides its
 table of contents, and the mistakes I made writing it back. The full
-specification, field by field, is in the repository's `docs/FORMAT.md`, and the
-project page is at
+specification, field by field, is the repository's
+[docs/FORMAT.md](https://github.com/0x000NULL/vicerpf/blob/main/docs/FORMAT.md),
+and the project page is at
 [projects.ethanaldrich.net/vicerpf](https://projects.ethanaldrich.net/vicerpf/).
 
 ══════════════════════════════════════════════════════════
@@ -26,10 +26,10 @@ project page is at
 ## How I worked
 
 Two sources: static analysis of the game's executable, and one instrumented run
-of the game that dumped the decrypted table-of-contents buffers exactly as the
-game parses them. The dump is the ground truth; the executable explains it. Where
-I could, I counted a claim over the whole package rather than a sample, which is
-why so many of the numbers below are exact counts.
+of the game under VIctory that dumped the decrypted table-of-contents buffers
+exactly as the game parses them. The dump is the ground truth; the executable
+explains it. Where I could, I counted a claim over the whole package rather than
+a sample, which is why so many of the numbers below are exact counts.
 
 No key material is in the repository. vicerpf finds the keys and cipher tables in
 your own copy of the executable when it runs, by their shape rather than by fixed
@@ -73,7 +73,8 @@ flags cost one value plus a million small indices. Finding a value is
 
 The columns that matter most:
 
-- **Name**: the low 64 bits of MurmurHash3 x64_128 of the lowercase path.
+- **Name**: the low 64 bits of MurmurHash3 x64_128 (seed 0) of the lowercase
+  name, without its type's extension.
 - **joaat**: Rockstar's 32-bit Jenkins one-at-a-time hash of the same name, for
   lookups by 32-bit hash.
 - **Location**: offset, stored size, decoded size, type and a deflate flag,
@@ -113,18 +114,20 @@ valid signature, because that takes Rockstar's private key.
 
 ## Names that aren't there
 
-The archives store no names. Each entry has its two hashes, and the game keeps
-hash-to-string tables only at run time. Typed entries don't even store their
-extension: the type number picks it from a table in the executable (`rpf`, `zdr`,
-`ztd`, `zmt` and so on).
+The archives store no names. Each entry has its 64-bit name hash (resources and
+typed files a joaat as well), and the game keeps hash-to-string tables only at
+run time. Typed entries don't even store their extension: the type number picks
+it from a table in the executable (`rpf`, `zdr`, `ztd`, `zmt` and so on).
 
 So naming the files is its own project. `vicerpf names build` scans the
 executable, the loose files and every entry's contents for strings that hash to
-an entry, then tries combinations of known names and their numbers. From the package alone that names 52.5% of entries. Adding the
-public name list from ViceViewerVI, most of which comes from the OpenVI-CE team's
-work, brings it to 95.5% with no joaat mismatches. The list is built from your
-own copy and never shipped. An entry with no name shows as its 16-hex-digit hash
-plus its type's extension.
+an entry, then tries combinations of known names and their numbers. From the
+package alone that names 54.8% of entries. Adding the public name list from
+[ViceViewerVI](https://github.com/rpfexplorer/ViceViewerVI), most of which comes
+from the [OpenVI-CE](https://github.com/OpenVI-CE-Team/GTA6-StringsDatabase)
+team's work, brings it to 95.5% with no joaat mismatches. The list is built from
+your own copy and never shipped. An entry with no name shows as its
+16-hex-digit hash plus its type's extension.
 
 ──────────────────────────────────────────────────────────
 
@@ -166,12 +169,14 @@ The choices that make that work:
 - **New contents are stored unencrypted**, in the storage form of the entry they
   replace, with chunks cut the way the game's own archives cut them.
 - **The table of contents is written in the clear.** The executable carries only
-  the decrypting half of its keys, so re-encrypting is not an option. A table
-  with no per-archive key chunk and a zero cipher byte is read as it is.
+  the decrypting direction of the table-of-contents keys, so re-encrypting the
+  table is not an option. A table with no per-archive key chunk and a zero
+  cipher byte is read as it is.
 - **The signature is kept but no longer matches**, so the game loads a rebuilt
-  archive only with its signature check off. vicerpf's mod loader does that in
-  memory, for the rebuilt archives a mod installs; the game files on disk are
-  never changed.
+  archive only with its signature check off. vicerpf's mod loader, a VIctory mod,
+  turns that check off in memory before the game starts (for every archive, while
+  it is installed) and hands the game the rebuilt archives in place of its own;
+  the game files on disk are never changed.
 
 The first rebuilt archive the game loaded, on 2026-12-01, changed one text file:
 the game's version string, with `-vicerpf-mod` appended. Afterwards the running
@@ -186,12 +191,15 @@ far in. The crash was a texture dictionary's pointer fix-up stopping on one of t
 dictionary's own fields. Since then, `verify` replays how the game fills a
 resource's memory blocks from its chunks and reports any resource the game could
 not place, and a later launch that day ran for about 13 minutes on three rebuilt
-archives with 813,549 storage requests and none failed.
+archives with 813,549 DirectStorage requests and none failed.
 
-Some archives are still refused. 407 nested archives have a table column whose
-out-of-line data vicerpf can't move safely, so it reports them instead of writing
-something broken. `vicerpf mod check` shows every refusal before anything is
-written.
+Some changes are still refused rather than written badly. A resource with a
+physical block (pixels, vertices) has to keep its length, because nothing in the
+file says where its virtual block ends; a file over 64 KiB can't go into a
+format-4 table; and a replaced raw-deflate entry has to deflate smaller. An
+unknown table column would be refused too, but none of the 4,373 archives has
+one: the array columns of 1,926 archives, map metadata included, are carried
+across. `vicerpf mod check` shows every refusal before anything is written.
 
 ──────────────────────────────────────────────────────────
 
@@ -201,14 +209,15 @@ With reading and writing in place, the rest is tooling on top:
 
 - **Extract, list, search and diff**, by name, through nested archives. On the
   whole package, `verify` reads every table, signature and entry location in
-  about 1.2 seconds, and `verify --data` decodes every entry in under two and a
+  about 1.7 seconds, and `verify --data` decodes every entry in under two and a
   half minutes with zero problems.
 - **Mount** the package as a read-only WebDAV drive, so any program can open game
   files directly.
-- **Convert** formats both ways: compiled game data to XML, text tables to JSON,
-  texture dictionaries to PNG, sounds to Ogg Opus, and models out to glTF for
-  Blender. Edit the converted file and `mod pack` turns it back into the entry.
-  An unedited file comes back byte for byte.
+- **Convert** formats: compiled game data to XML, text tables to JSON, texture
+  dictionaries to PNG or DDS, and sounds to Ogg Opus (WAV for PCM sounds), all
+  both ways: edit the converted file and `mod pack` turns it back into the entry,
+  and an unedited file comes back byte for byte. Models convert one way, out to
+  glTF for Blender.
 - **Mods** as folders with a manifest, installed and merged in load order, so two
   mods that change different strings in one text table both take effect.
 
@@ -216,11 +225,12 @@ With reading and writing in place, the rest is tooling on top:
 
 ## Testing a parser for hostile input
 
-An archive parser reads untrusted bytes. `cargo test` runs without game files,
-including 20,000 damaged tables that must fail cleanly instead of panicking, and
-there's a cargo-fuzz target for the table parser. With a game directory set, the ignored tests repack 4,041 entries of
-every storage form and confirm that every chunk descriptor in the 22 archives
-re-encodes exactly.
+An archive parser reads untrusted bytes.
+`cargo test --workspace --exclude vicerpf-py` runs without game files, including
+20,000 damaged tables that must fail cleanly instead of panicking, and there's a
+cargo-fuzz target for the table parser. With a game directory set, the ignored
+tests repack 4,041 entries of every storage form and confirm that every chunk
+descriptor in the 22 archives re-encodes exactly.
 
 ──────────────────────────────────────────────────────────
 
@@ -229,11 +239,14 @@ re-encodes exactly.
 The habit that made this work was writing down what is known and what isn't, with
 counts: the unknown digest column is in the spec as unknown, not guessed at.
 
-The code is at [github.com/0x000NULL/vicerpf](https://github.com/0x000NULL/vicerpf),
-and releases and the format write-up are at
+The code and the full format spec
+([docs/FORMAT.md](https://github.com/0x000NULL/vicerpf/blob/main/docs/FORMAT.md))
+are at [github.com/0x000NULL/vicerpf](https://github.com/0x000NULL/vicerpf), and
+releases at
 [projects.ethanaldrich.net/vicerpf](https://projects.ethanaldrich.net/vicerpf/).
-It's tested on one build, Xbox Series 1.0.2.1. Nothing in it depends on fixed
-addresses, so later Xbox builds should open too.
+It's tested on one build, Xbox Series 1.0.2.1 under VIctory. Nothing in it
+depends on fixed addresses (keys, tables and IVs are found by their shape), so
+later Xbox builds should open too; the PS5 build is not supported.
 
 ──────────────────────────────────────────────────────────
 
