@@ -440,11 +440,15 @@ export const STATIONS: Station[] = [
     nameJa: "ピストン",
     lineCodes: ["W"],
     grid: { gx: 8, gy: 9 },
-    status: "in-progress", // early alpha, no build posted
+    status: "in-progress", // early alpha; downloads at pistonsim.com
     summary:
-      "Engine dyno simulator in C++17 for four-stroke engines, run from the command line. Early alpha: its numbers are not validated.",
+      "Engine simulator and virtual dyno in C++17 for four-stroke engines, with a Windows GUI and a command-line tool. Early alpha: its numbers are not validated.",
     stack: ["C++17", "CMake", "ImGui"],
     links: [
+      {
+        label: "PISTON engine simulator (official site)",
+        href: "https://pistonsim.com/",
+      },
       {
         label: "PISTON: engine dyno simulator",
         href: "https://projects.ethanaldrich.net/piston/",
