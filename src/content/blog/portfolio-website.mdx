@@ -1,28 +1,29 @@
 ---
 id: "portfolio-website"
 date: "06-15-2026"
+updatedAt: "12-15-2026"
 title: "Building a Subway-Map Portfolio"
-description: "How I rebuilt ethanaldrich.org as an interactive Tokyo-Metro subway map — config as the single source of truth, pure octolinear geometry, hand-rolled pan/zoom and animated trains, and a screen-reader map that mirrors the visual one."
+description: "How I rebuilt ethanaldrich.org as an interactive subway map styled after the Tokyo Metro: stations in config, the geometry and pan/zoom, the trains, and the screen-reader version."
 author: "Ethan Aldrich"
 tags: ["nextjs", "react", "typescript", "svg", "accessibility"]
 ---
 
-This site used to be a retro AMI-BIOS desktop — a boot sequence, draggable
-windows, a hidden Snake game. It was fun, but it buried the actual content under
-a novelty shell and leaned on `eval`-style expression parsing I never loved. So I
-tore it down and rebuilt the whole thing as an interactive **Tokyo-Metro subway
-map**, because a platform engineer's career genuinely *is* a network: lines that
-run in parallel, interchanges where two threads meet, branches that are still
-under construction.
+This site used to look like an old AMI BIOS desktop. It had a boot sequence,
+draggable windows and a hidden Snake game. It was fun, but the actual content
+was buried under all of that, and it used `eval`-style expression parsing that
+I never liked. So I tore it down and rebuilt it as an interactive subway map
+that looks like the Tokyo Metro map. A subway map fit pretty well, because my
+career has things that ran in parallel, places where two of them meet, and
+some that aren't finished yet.
 
-> Education, career, projects, and side interests are **lines**. Milestones and
-> case studies are **stations**. Animated **trains** show what's "now serving,"
-> and **service alerts** announce in-progress work.
+Education, career, projects and side interests are the lines. Milestones and
+case studies are the stations. The animated trains show what's "now serving",
+and the service alerts are for work that's in progress.
 
-## The layering that makes it maintainable
+## How the code is laid out
 
-The codebase is strictly layered, lowest to highest, and the bottom layers are
-completely DOM-free so they can be unit-tested without a browser:
+The code is in layers, and the bottom layers don't touch the DOM at all, so I
+can unit test them without a browser:
 
 | Layer | Lives in | Responsibility |
 | --- | --- | --- |
@@ -32,15 +33,16 @@ completely DOM-free so they can be unit-tested without a browser:
 | Interaction | `src/hooks/` | Drag-pan, wheel-zoom, roving-tabindex keyboard nav |
 | Simulation | — | rAF train loop, service alerts, departure board |
 
-The rule that keeps it honest: **render code never hard-codes a station — it
-iterates config.** Adding a station is a data edit, not a component edit.
+Render code never hard-codes a station. It loops over the config. So adding a
+station is a data edit and I don't have to touch a component.
 
-## Config is the single source of truth
+## Config
 
-Every station is a plain object on an integer grid, and a `validateConfig()` gate
-runs as a test before any rendering is trusted. It checks that every segment is
-octolinear (0/45/90°), that transfers and trains reference real stations, that no
-two roundels collide, and that interchange "peanuts" sit a sane distance apart.
+Every station is a plain object on an integer grid. There's a
+`validateConfig()` function that runs as a test before I trust any rendering.
+It checks that every segment is octolinear (0/45/90°), that transfers and
+trains point at real stations, that no two roundels overlap, and that
+interchange "peanuts" are a reasonable distance apart.
 
 ```ts
 export function validateConfig(): ConfigIssue[] {
@@ -59,35 +61,35 @@ export function validateConfig(): ConfigIssue[] {
 }
 ```
 
-## No `getPointAtLength`, ever
+## Geometry, pan and zoom
 
-The one hard rule in the geometry layer: never call the SVG path APIs
+The one rule I have in the geometry layer is to never call the SVG path APIs
 `getPointAtLength` / `getTotalLength`. jsdom doesn't implement them, so they'd
-break the test suite, and they invite the rendered path and the train animation to
-drift apart. Instead, all path math is pure TypeScript over the *authored*
-coordinates — the `<path d>` and the train's position are derived from the **same**
-polyline, so they cannot disagree.
+break the tests. They also make it easy for the drawn path and the train
+animation to drift apart. So all the path math is plain TypeScript over the
+coordinates I wrote in the config. The `<path d>` and the train's position
+both come from the same polyline, so they can't disagree.
 
-Pan and zoom are a hand-rolled `{ x, y, k }` transform where a screen point is just
-`s = u * k + { x, y }` — about forty lines of pure functions, no `d3-zoom`. The
-trains run on a pure reducer driven by `requestAnimationFrame` deltas, and the
-whole simulation freezes when the visitor prefers reduced motion.
+Pan and zoom is my own `{ x, y, k }` transform, where a screen point is
+`s = u * k + { x, y }`. It's about forty lines of pure functions and there's
+no `d3-zoom`. The trains run on a pure reducer driven by
+`requestAnimationFrame` deltas, and the whole simulation stops if the visitor
+has reduced motion turned on.
 
-## Accessibility as a parallel layer, not an afterthought
+## Accessibility
 
-The `<svg>` is `role="img"`, and a screen-reader-only outline mirrors the visual
-map as a real list of lines and stops you can walk with the arrow keys. Line
-identity is carried by a **letter on the roundel**, never by color alone, so the
-map survives colorblindness and grayscale printing. Station panels are
-focus-trapped dialogs.
+The `<svg>` is `role="img"`, and there's a screen-reader-only outline that
+mirrors the map as a real list of lines and stops, which you can go through
+with the arrow keys. Each line has a letter on its roundel, so you never have
+to tell lines apart by color alone. It still works if you're colorblind or
+you print it in grayscale. Station panels are focus-trapped dialogs.
 
-## What I'd tell my past self
+## What worked
 
-Rebuilding around a metaphor that does real work — instead of one bolted on top —
-made every later decision easier. The config gate caught layout mistakes before
-they ever reached the screen, and keeping logic in pure modules meant the
-interesting parts were testable without a headless browser. Tightening the CSP to
-`'self'` with no `'unsafe-eval'` fell out for free once the BIOS expression parser
-was gone.
+The config check caught layout mistakes before they got to the screen. Keeping
+the logic in pure modules meant I could test the interesting parts without a
+headless browser. And once the BIOS expression parser was gone, I could
+tighten the CSP to `'self'` with no `'unsafe-eval'` without any extra work.
 
-The source is on [GitHub](https://github.com/0x000NULL) if you want to dig in.
+The source is on [GitHub](https://github.com/0x000NULL) if you want to look at
+it.

@@ -2,45 +2,42 @@
 title: Case study
 ---
 
-## Two boats, no second visit
+## Network and AV on two yachts
 
-Full network and AV integration on an **Ocean Alexander 32E** and a
-**Princess Y72**: UniFi switching and Wi-Fi, VLAN segmentation, PoE, Control4
-integration, and dual-Starlink failover. Including the fabricated mounts and the
-on-site install.
+Full network and AV integration on an Ocean Alexander 32E and a Princess Y72:
+UniFi switching and Wi-Fi, VLAN segmentation, PoE, Control4 integration, and
+dual-Starlink failover. That includes the fabricated mounts and the on-site
+install.
 
-A yacht is an unusually strict environment to build a network in. There is no
-running a new cable next week, no spare rack space, and no popping back to swap a
-switch. Everything has to be specified correctly the first time, fit in the space
-that actually exists, and survive vibration, salt air and power that is not
-always clean.
+A yacht is a strict place to build a network. You can't run a new cable next
+week, there's no spare rack space, and you can't come back to swap a switch.
+Everything has to be specified right the first time, fit in the space that's
+actually there, and survive vibration, salt air and power that isn't always
+clean.
 
 ## The network
 
-VLAN segmentation matters more here than in a typical install of this size,
-because the traffic genuinely is different in kind:
+VLAN segmentation matters more here than on most installs this size, because
+the traffic really is different kinds:
 
 - guest and owner devices
 - AV control and media distribution
 - vessel systems and cameras
 
-Keeping those apart is straightforward Ethernet practice, and on a boat it is
-also the difference between a guest's laptop being a guest's laptop and a guest's
-laptop being on the same broadcast domain as vessel systems.
+Keeping those apart means a guest's laptop isn't on the same broadcast domain
+as the vessel systems.
 
-**Dual Starlink with failover** is the connectivity story. One uplink at sea is
-not an uplink, it is a single point of failure that happens to work most of the
-time.
+There are two Starlinks with failover, because one uplink at sea is a single
+point of failure.
 
-PoE feeds the access points and cameras, which keeps the cable count down; on a
-vessel, every cable you do not run is space and weight you do not spend.
+PoE feeds the access points and cameras, which keeps the cable count down. On
+a boat every cable you don't run saves space and weight.
 
 ## The fabrication
 
-The mounts were fabricated rather than bought. Marine installs rarely offer a
-flat surface in the place the hardware needs to be, and an off-the-shelf bracket
-that almost fits becomes a rattle, then a crack, then a callout.
+The mounts were custom fabricated. On a boat there's rarely a flat surface
+where the hardware needs to go, and an off-the-shelf bracket that almost fits
+ends up rattling, then cracking, and then it's a service call.
 
-This is the part of the work that does not show up in a stack list: welding, CAD
-and 3D printing are as load-bearing on this project as the switch configuration.
-Both boats went into service on the first install.
+Welding, CAD and 3D printing mattered as much on this project as the switch
+configuration. Both boats went into service on the first install.

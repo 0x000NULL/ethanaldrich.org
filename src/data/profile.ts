@@ -33,7 +33,7 @@ export const PROFILE = {
  * its own for surfaces that do not explain the map.
  */
 export const METAPHOR =
-  "A portfolio mapped as a Tokyo-Metro transit system — career, projects, and learning as subway lines.";
+  "A portfolio laid out as a Tokyo Metro style subway map, with career, projects and learning as the lines.";
 
 export interface Employer {
   /** Formal legal-ish name, for schema.org `worksFor`. */

@@ -18,7 +18,7 @@ export const TRAINS: Train[] = [
     fromCode: "C-01",
     toCode: "C-03",
     express: true,
-    nowServing: "Two CTO seats — Budget LV & Twelve Management",
+    nowServing: "CTO at Budget LV and Twelve Management",
   },
   {
     id: "t-proj",

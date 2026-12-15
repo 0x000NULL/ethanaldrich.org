@@ -2,15 +2,15 @@
 title: Case study
 ---
 
-## Detection built for one responder
+## Detection for one responder
 
-This is the security monitoring that runs in production at Budget Rent A Car of
-Las Vegas: eight sites, 314 employees, a live cardholder data environment under
-PCI DSS. I built it and I am the only person who operates it.
+This is the security monitoring that runs in production at Budget Rent A Car
+of Las Vegas. That's eight sites, 314 employees and a live cardholder data
+environment under PCI DSS. I built it and I'm the only person who operates it.
 
-That constraint drove the design more than anything else. A stack that generates
-more alerts than one person can triage is not a detection capability; it is a
-backlog that everyone learns to ignore.
+That drove the design more than anything else. If the stack generates more
+alerts than one person can triage, they just turn into a backlog that
+everybody learns to ignore.
 
 ## What runs
 
@@ -23,37 +23,37 @@ backlog that everyone learns to ignore.
 | Visibility | Grafana | Is anything on fire right now |
 
 Wazuh covers host intrusion detection and file integrity monitoring. Suricata
-handles network intrusion detection. Zeek produces the protocol and connection
-metadata that turns a signature hit into an actual story: Suricata says something
-matched, Zeek says what the session did before and after.
+does network intrusion detection. Zeek produces the protocol and connection
+metadata. Suricata tells me something matched, and Zeek tells me what the
+session did before and after.
 
-Graylog and Elasticsearch give the whole thing one place to search. Grafana is
-the layer I look at first.
+Graylog and Elasticsearch give me one place to search all of it. Grafana is
+what I look at first.
 
-## Tuning is the work
+## Tuning
 
-Deployment was the short part. The long part is tuning: suppressing false
-positives without losing the signal underneath them.
+Deploying it was the short part. Most of the work is tuning, which means
+cutting false positives without losing the real alerts under them.
 
-Every noisy rule is a decision with two bad failure modes. Leave it and the
-console becomes unreadable, which costs you the next real alert. Suppress it too
-broadly and you have created a blind spot you will not notice until it matters.
-Working through that rule by rule, with the business context of a rental
-operation in mind, is most of what running this stack actually involves.
+Every noisy rule can go wrong two ways. If I leave it, the console gets
+unreadable and I miss the next real alert. If I suppress it too broadly, I've
+made a blind spot that I won't notice until it matters. Most of running this
+stack is going through that rule by rule, with the business context of a
+rental operation in mind.
 
 ## Alongside it
 
-On the Windows and Azure estate, Microsoft Defender and Microsoft Sentinel carry
-endpoint and cloud detection; the same triage-and-tune loop applies there.
+On the Windows and Azure side, Microsoft Defender and Microsoft Sentinel
+handle endpoint and cloud detection, and I do the same triage and tuning
+there.
 
-When something gets through, the investigation is also mine: acquisition from the
-affected endpoint, analysis, root cause, and a written finding.
+When something gets through, the investigation is mine too: acquisition from
+the affected endpoint, analysis, root cause and a written finding.
 
-## Honest scope
+## Scope
 
-This is enterprise detection and response at small-to-mid scale, operated
-single-handed. It is not a staffed SOC, and I have not worked in a federal
-accreditation context: no ACAS, no STIGs or SRGs, and no artifacts produced for
-an authorization decision. What I can speak to is building a detection pipeline
-from nothing, tuning it so it stays usable, and being the person who picks up the
-alert.
+This is enterprise detection and response at small-to-mid scale, run by one
+person. It isn't a staffed SOC. I haven't worked in a federal accreditation
+context, so no ACAS, no STIGs or SRGs, and no artifacts produced for an
+authorization decision. What I have done is build a detection pipeline from
+nothing, tune it so it stays usable, and be the person who picks up the alert.

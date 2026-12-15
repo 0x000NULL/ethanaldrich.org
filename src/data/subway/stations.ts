@@ -34,7 +34,7 @@ export const STATIONS: Station[] = [
     status: "operational",
     dates: "Jun 2026",
     summary:
-      "CompTIA A+ (220-1201 and 220-1202): hardware, operating systems, endpoint support and troubleshooting. The first rung of the stack that ends at CSIS.",
+      "CompTIA A+ (220-1201 and 220-1202): hardware, operating systems, endpoint support and troubleshooting. The first step toward CSIS.",
     stack: [
       "Hardware",
       "Windows / Linux / macOS",
@@ -51,7 +51,7 @@ export const STATIONS: Station[] = [
     status: "operational",
     dates: "Jun 2026",
     summary:
-      "CompTIA Network+: addressing, routing and switching, and network troubleshooting. The formal credential under the SD-WAN, VLAN segmentation and firewall work on the Career line.",
+      "CompTIA Network+: addressing, routing and switching, and network troubleshooting. It's the credential behind the SD-WAN, VLAN segmentation and firewall work on the Career line.",
     stack: [
       "TCP/IP",
       "Routing & switching",
@@ -68,7 +68,7 @@ export const STATIONS: Station[] = [
     status: "operational",
     dates: "Jun 2026",
     summary:
-      "CompTIA IT Operations Specialist (CIOS): the stackable credential awarded for holding A+ and Network+ together. Not a separate exam — it certifies the combination.",
+      "CompTIA IT Operations Specialist (CIOS): the stackable credential awarded for holding A+ and Network+ together. It isn't a separate exam.",
     stack: ["A+", "Network+", "Stackable"],
   },
   {
@@ -82,7 +82,7 @@ export const STATIONS: Station[] = [
     // certificate was to hand, and an invented date on a verifiable credential
     // is worse than none.
     summary:
-      "ITIL v4 Foundations: the service-management vocabulary — incident, problem, change and service request — behind the GLPI ITSM practice run for both companies.",
+      "ITIL v4 Foundations: the service-management terms (incident, problem, change and service request) that I use for the GLPI ITSM setup at both companies.",
     stack: [
       "Incident management",
       "Problem management",
@@ -100,7 +100,7 @@ export const STATIONS: Station[] = [
     dates: "Sep 2026",
     hasBody: true,
     summary:
-      "CompTIA Security+ (SY0-701), earned September 2026: threats and attacks, security architecture, operations and incident response, and governance. The formal credential behind the detection stack it interchanges with.",
+      "CompTIA Security+ (SY0-701), earned September 2026: threats and attacks, security architecture, operations and incident response, and governance. It's the credential behind the detection stack it interchanges with.",
     stack: [
       "Threats & attacks",
       "Security architecture",
@@ -117,7 +117,7 @@ export const STATIONS: Station[] = [
     status: "operational",
     dates: "Sep 2026",
     summary:
-      "CompTIA CySA+, earned September 2026: threat detection, behavioural analytics and incident response — the analyst-side counterpart to the stack already running at P-04. Transfers to the Malware Analysis Lab.",
+      "CompTIA CySA+, earned September 2026: threat detection, behavioural analytics and incident response. It's the analyst side of the stack that's already running at P-04. Transfers to the Malware Analysis Lab.",
     stack: [
       "Threat detection",
       "Behavioural analytics",
@@ -134,7 +134,7 @@ export const STATIONS: Station[] = [
     status: "operational",
     dates: "Oct 2026",
     summary:
-      "CompTIA PenTest+, earned October 2026: scoping and planning, reconnaissance, exploitation, and — the part that matters most day to day — writing findings up so someone can act on them.",
+      "CompTIA PenTest+, earned October 2026: scoping and planning, reconnaissance, exploitation, and writing findings up so someone can act on them, which is the part that matters most day to day.",
     stack: [
       "Scoping & planning",
       "Reconnaissance",
@@ -151,7 +151,7 @@ export const STATIONS: Station[] = [
     status: "operational",
     dates: "Sep 2026",
     summary:
-      "CompTIA Project+ (PK0-005), earned September 2026: project scoping, scheduling, communication and delivery — the discipline behind running a $750K budget and multi-site rollouts.",
+      "CompTIA Project+ (PK0-005), earned September 2026: project scoping, scheduling, communication and delivery, which is what running a $750K budget and multi-site rollouts takes.",
     stack: [
       "Project scoping",
       "Scheduling",
@@ -168,7 +168,7 @@ export const STATIONS: Station[] = [
     status: "operational",
     dates: "Sep 2026",
     summary:
-      "CompTIA Secure Infrastructure Specialist (CSIS): the stackable credential awarded for holding A+, Network+ and Security+ together. Not a fourth exam — it certifies the combination.",
+      "CompTIA Secure Infrastructure Specialist (CSIS): the stackable credential awarded for holding A+, Network+ and Security+ together. It isn't a fourth exam.",
     stack: ["A+", "Network+", "Security+", "Stackable"],
   },
   {
@@ -180,7 +180,7 @@ export const STATIONS: Station[] = [
     status: "operational",
     dates: "Sep 2026",
     summary:
-      "CompTIA Data+ (DA0-002), earned September 2026: data concepts, mining, analysis, visualisation and governance — the formal counterpart to the SQL Server and Power BI reporting that the business actually runs on.",
+      "CompTIA Data+ (DA0-002), earned September 2026: data concepts, mining, analysis, visualisation and governance. It's the credential side of the SQL Server and Power BI reporting the business runs on.",
     stack: [
       "Data concepts",
       "Data mining",
@@ -198,7 +198,7 @@ export const STATIONS: Station[] = [
     status: "operational",
     dates: "Sep 2026",
     summary:
-      "CompTIA Security Analytics Professional (CSAP): the stackable credential awarded for holding Security+ and CySA+ together. Not a separate exam — it certifies the combination.",
+      "CompTIA Security Analytics Professional (CSAP): the stackable credential awarded for holding Security+ and CySA+ together. It isn't a separate exam.",
     stack: ["Security+", "CySA+", "Stackable"],
   },
   {
@@ -214,7 +214,7 @@ export const STATIONS: Station[] = [
     dates: "Sep 2026",
     hasBody: true,
     summary:
-      "Western Governors University: B.S. Cybersecurity & Information Assurance, graduated September 2026. Competency-based, so each course is a proctored assessment or a defended project rather than seat time.",
+      "Western Governors University: B.S. Cybersecurity & Information Assurance, graduated September 2026. It's competency-based, so each course is a proctored assessment or a defended project and not seat time.",
     stack: [
       "Security operations",
       "Network security",
@@ -303,7 +303,7 @@ export const STATIONS: Station[] = [
     status: "operational",
     terminus: true,
     hasBody: true,
-    summary: "Distributed digital signage — Rust client + Node/TS server, 25+ displays.",
+    summary: "Distributed digital signage: Rust client, Node/TS server, 25+ displays.",
     dates: "2025 to Present",
     stack: ["Rust", "Node.js", "TypeScript", "WebSocket", "mpv"],
     links: [{ label: "github.com/0x000NULL", href: "https://github.com/0x000NULL" }],
@@ -319,7 +319,7 @@ export const STATIONS: Station[] = [
     grid: { gx: -1, gy: 0 },
     status: "operational",
     summary:
-      "Assistant Store Manager — the four years before the line turned technical.",
+      "Assistant Store Manager for the four years before the technical work.",
     dates: "Jun 2017 to Sep 2021",
   },
   {
@@ -462,7 +462,7 @@ export const STATIONS: Station[] = [
     lineCodes: ["W"],
     grid: { gx: 10, gy: 9 },
     status: "operational",
-    summary: "1992 Toyota Corolla Levin SJ — 4A-GE 20V Silvertop, JDM import.",
+    summary: "1992 Toyota Corolla Levin SJ with a 4A-GE 20V Silvertop, JDM import.",
   },
   {
     code: "W-05",
@@ -472,7 +472,7 @@ export const STATIONS: Station[] = [
     grid: { gx: 12, gy: 9 },
     status: "operational",
     summary:
-      "Fruit Basket: 14 console emulators and one launcher for Windows, macOS and Linux; no BIOS files needed. One fruit for each console, from the Atari 2600 to the PS2 and PSP; the launcher installs and updates them.",
+      "Fruit Basket: 15 console emulators and one launcher for Windows, macOS and Linux; no BIOS files needed. One fruit for each console, from the Atari 2600 to the PS2 and PSP; the launcher installs and updates them.",
     links: [
       {
         label: "Fruit Basket: emulators and recompilers, one per console",
@@ -491,7 +491,7 @@ export const STATIONS: Station[] = [
     lineCodes: ["W"],
     grid: { gx: 14, gy: 9 },
     status: "planned",
-    summary: "Twin-charged K24 in a 4130 chromoly space frame — early fabrication.",
+    summary: "Twin-charged K24 in a 4130 chromoly space frame. Early fabrication.",
   },
   {
     code: "W-06",
