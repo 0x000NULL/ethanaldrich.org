@@ -2,94 +2,97 @@
 id: "vicehook-script-hook"
 date: "12-15-2026"
 title: "How a GTA VI script hook works"
-description: "How ViceHook binds 6,820 of GTA VI's natives with no name table, runs plugin code inside a game script thread, and spawns entities with no CREATE_PED."
+description: "How ViceHook, a script hook for GTA VI story mode, finds 6,820 natives without a name table, runs plugin code in a game script thread, and spawns entities."
 author: "Ethan Aldrich"
 tags: ["reverse-engineering", "gta-vi", "cpp", "modding"]
 ---
 
-Script Hook V is the library GTA V script mods are built on: a DLL that lets a
-plugin register a script, loop with `WAIT` and call the game's native functions.
-[ViceHook](https://github.com/0x000NULL/vicehook) does the same job for GTA VI's
-story mode, in that spirit: a script hook, an `.asi` plugin loader, and a mod
-menu that ships with it.
+[ViceHook](https://github.com/0x000NULL/vicehook) is a script hook for GTA VI's
+story mode. If you've used Script Hook V for GTA V, it's the same idea. It's a
+DLL that lets a plugin register a script, loop with `WAIT`, and call the game's
+native functions. It also loads `.asi` plugins and comes with a mod menu.
 
-If you have written Script Hook V plugins, most of what you know carries over.
-What sits underneath does not. GTA VI has no table of native names, no int
-entity handles, no drawing natives and no `CREATE_PED`. This post is about what
-is there instead and how a hook works with it.
+If you've written Script Hook V plugins, most of what you know still works. The
+game underneath is pretty different though. GTA VI doesn't have a table of
+native names, entities aren't int handles anymore, there are no drawing
+natives, and there's no `CREATE_PED`. So I wrote down how each of those works
+now and what the hook does about it.
 
 The project page is at
-[projects.ethanaldrich.net/vicehook](https://projects.ethanaldrich.net/vicehook/),
-the shorter reference version of these notes is
+[projects.ethanaldrich.net/vicehook](https://projects.ethanaldrich.net/vicehook/).
+There's a shorter reference version of this in
 [NATIVES.txt](https://projects.ethanaldrich.net/vicehook/NATIVES.txt.html), and
-every native is searchable by name or hash on the
+you can search every native by name or hash on the
 [natives page](https://projects.ethanaldrich.net/vicehook/natives.html).
 
 ══════════════════════════════════════════════════════════
 
-## How I worked
+## Setup
 
-The target is one build: Xbox Series 1.0.2.1, running on a PC under an Xbox
-compatibility layer (VIctory, darner, larp and their forks). It is for offline
-story mode only. If BattlEye or EasyAntiCheat is in the process, ViceHook stays
-off, and that is not a bug to work around.
+This is for one build, Xbox Series 1.0.2.1, running on a PC under an Xbox
+compatibility layer (VIctory, darner, larp and their forks). It's for offline
+story mode only. If BattlEye or EasyAntiCheat is in the process, ViceHook turns
+itself off, and that's on purpose.
 
-One rule shaped the design: no address of that build is written into the code.
-Natives bind by an id each handler holds, engine functions are found by byte
-pattern, and whatever is not found turns itself off and says so in the log.
+I didn't put any addresses from that build in the code. Natives are bound by an
+id that each handler has, and engine functions are found by byte pattern. If
+something isn't found, the feature that needs it turns off and the log says so.
 
-Two outside sources mattered. The native names come from the GTA VI NativeDB,
-and each one carries the entry's confidence: checked in game, matching the code
-layout, or unchecked. And the published notes of ScriptHook VI, another GTA VI
-script hook, covered much of the background on spawning.
+The native names come from the GTA VI NativeDB. Each name has the confidence
+level from its NativeDB entry: checked in game, matches the code layout, or
+unchecked. A lot of the background on spawning came from the published notes of
+ScriptHook VI, which is another GTA VI script hook.
 
 ──────────────────────────────────────────────────────────
 
 ## Finding the game
 
-Under a layer the game is not the process's own executable. The layer loads
-`ViceHook.dll` from its mods folder before the game starts, and ViceHook waits
-for the layer to map the game. It recognises the game by the game's own debug
-record, which names `game_scarlett_master.pdb`, or by the image name a layer
-gives it. That is why one build of ViceHook works under every layer, whatever
-the layer calls the module.
+Under a layer, the game isn't the process's own exe. The layer loads
+`ViceHook.dll` from its mods folder before the game starts, and then ViceHook
+waits for the layer to map the game. It can tell which module is the game from
+the game's debug record, which names `game_scarlett_master.pdb`, or from the
+image name the layer gives it. Because of that, one build of ViceHook works
+under every layer, no matter what the layer calls the module.
 
-Whichever rule matched, the native scan that follows is the real check. Without
-`PLAYER_PED_ID`, `GET_FRAME_COUNT` and `GET_ID_OF_THIS_THREAD`, ViceHook stays
-off.
+Whichever of those matched, the native scan after it is the real check. If it
+can't find `PLAYER_PED_ID`, `GET_FRAME_COUNT` and `GET_ID_OF_THIS_THREAD`,
+ViceHook stays off.
 
 ──────────────────────────────────────────────────────────
 
-## Natives have no name hashes
+## Natives
 
-In GTA V a native is looked up by a 64-bit hash, through a registration table.
-GTA VI has no such table. Each native's handler carries its own 64-bit id
-instead, and writes it out when it is called with a negative argument count.
+In GTA V you look up a native by a 64-bit hash in a registration table. GTA VI
+doesn't have that table. Each native's handler has its own 64-bit id, and if
+you call the handler with a negative argument count it writes the id out.
 
 So ViceHook reads the game's exception table to find every handler, asks each
-one for its id at start, and binds natives by id. On 1.0.2.1 that finds 6,820
-of the 6,829 ids the NativeDB knows. About 4,700 natives still have no name.
+one for its id at startup, and binds natives by id. On 1.0.2.1 that finds 6,820
+of the 6,829 ids in the NativeDB. About 4,700 natives still don't have a name.
 
-The calling convention changed as well:
+The calling convention is different too:
 
 - Arguments and results are 8-byte cells.
-- An entity is a 16-byte reference, two cells, not GTA V's int handle.
-- A `Vector3` is two cells: x and y in the first, z in the second.
-- Headings are radians. Model keys are 64-bit, not 32-bit hashes.
-- There is no global array. Shared script state lives in module statics.
+- An entity is a 16-byte reference, so two cells. In GTA V it was an int
+  handle.
+- A `Vector3` is two cells, with x and y in the first and z in the second.
+- Headings are in radians. Model keys are 64-bit, where GTA V used 32-bit
+  hashes.
+- There's no global array. Shared script state is in module statics.
 
 ──────────────────────────────────────────────────────────
 
 ## Where plugin code runs
 
-A native cannot be called from just any thread. The call has to come from the
+You can't call a native from just any thread. The call has to come from the
 game's own update path, with a real game script thread current.
 
-ViceHook gets there by detouring the handler of one native, `PLAYER_PED_ID`,
-which nearly every game script calls every frame: about 100,000 call sites in
-722 programs. Once per game frame, when `GET_FRAME_COUNT` changes, it ticks the
-plugin scripts from inside that call. Each plugin script is a fiber that runs
-until its next `WAIT`, so a plugin reads like a loop:
+The way ViceHook does it is it detours the handler for one native,
+`PLAYER_PED_ID`. Nearly every game script calls that one every frame (about
+100,000 call sites in 722 programs). Once per game frame, when
+`GET_FRAME_COUNT` changes, it ticks the plugin scripts from inside that call.
+Each plugin script is a fiber that runs until its next `WAIT`, so a plugin is
+just a loop:
 
 ```cpp
 #include "natives.h"
@@ -112,78 +115,84 @@ BOOL APIENTRY DllMain(HMODULE module, DWORD reason, LPVOID) {
 }
 ```
 
-The ticks always happen inside the same game script thread: the one calling on
-most frames, chosen again if it ends. That matters because many ped and entity
-flags belong to the script thread that set them. A flag set from one thread
-could not be cleared from another.
+The ticks always happen in the same game script thread. It uses the thread
+that calls on the most frames, and picks again if that thread ends. This
+matters because a lot of ped and entity flags belong to the script thread that
+set them, so a flag set from one thread couldn't be cleared from another.
 
-Every native call is guarded. A fault is caught, logged once per native, and
-returns zeros instead of taking the game down. A native that faults three
-plugin calls in a row is not called again until the game restarts, because
-each fault leaves the game mid-call and hundreds of them end it.
-
-──────────────────────────────────────────────────────────
-
-## Nothing to draw with
-
-GTA V plugins draw their menus with script drawing natives. GTA VI has none:
-its UI is data-bound. So ViceHook draws its own overlay, a click-through
-layered window over the game, drawn with Direct2D, for menus, text, images and
-notifications. It is hidden while nothing is drawn.
-
-Where Direct2D has no target to draw to, which is the case under Wine, the same
-picture is painted in software. That path came from a contributor's pull
-request and was tested by them under Wine.
+Every native call is guarded. If one faults, it gets caught, logged once for
+that native, and returns zeros so the game doesn't go down. If a native faults
+on three plugin calls in a row, it doesn't get called again until the game
+restarts. Each fault leaves the game in the middle of a call, and hundreds of
+those will end it.
 
 ──────────────────────────────────────────────────────────
 
-## There is no CREATE_PED
+## Drawing
 
-GTA VI creates entities through async natives, one each for peds, vehicles and
-objects. Each returns a task object, not an entity,
-and the entity appears in the task when the request completes, a frame or two
-later. A plain call from a plugin fails, for four reasons:
+GTA V plugins draw their menus with script drawing natives. GTA VI doesn't have
+any, because its UI is data-bound. So ViceHook draws its own overlay. It's a
+click-through layered window over the game, drawn with Direct2D, and it does
+the menus, text, images and notifications. It's hidden when there's nothing to
+draw.
 
-1. The last argument is a task type token, and it belongs to the calling script
-   program. The same number means a different type in another program, and the
-   built-in generic task types crash the game.
+Under Wine, Direct2D doesn't have a target to draw to, so there the same
+picture is painted in software. That part came from a contributor's pull
+request, and they tested it under Wine.
+
+──────────────────────────────────────────────────────────
+
+## Spawning
+
+There's no `CREATE_PED` in GTA VI. Entities are created with async natives, one
+for peds, one for vehicles and one for objects. Each one returns a task object
+and not the entity. The entity shows up in the task when the request finishes,
+a frame or two later. If you just call one from a plugin it fails, for four
+reasons:
+
+1. The last argument is a task type token, and the token belongs to the script
+   program that's calling. The same number means a different type in another
+   program, and the built-in generic task types crash the game.
 2. The task is held weakly, so the script runtime reclaims it within a frame
-   unless something keeps a reference.
-3. Model keys are 64-bit, and the generated headers still type them as 32-bit
-   hashes.
+   unless something keeps a reference to it.
+3. Model keys are 64-bit, and the generated headers still have them typed as
+   32-bit hashes.
 4. The task is a pooled script object, so it can only be made under a script
    heap that has a pool for it.
 
-Because plugin scripts already run inside a real game script's native call, the
-current program is a real running program with its own type table. So the
-question became: which token, in that program, names the creation task type?
+Plugin scripts already run inside a real game script's native call, so the
+current program is a real running program with its own type table. What I
+needed to figure out was which token in that program is the creation task
+type.
 
-Tracing the game's own create calls gave tokens, and they did not carry over:
-modules are listed in a different order in each program, so token numbers are
-per program. What does carry over is the type's identity, a 64-bit hash in its
-type record. ViceHook scans the calling program's type ranges for that hash to
-get the right token, makes the call, and pins the task with the engine's own
-strong-handle helper. The garbage collector moves the task within a frame, so
-the current address is read from the strong slot, not kept. When the task's
-status reaches 5, the entity reference is in the task.
+I traced the game's own create calls to get tokens, and it turned out they
+don't carry over. Modules are listed in a different order in each program, so
+the token numbers are different in each program. The thing that does carry
+over is the type's identity, which is a 64-bit hash in its type record. So
+ViceHook scans the calling program's type ranges for that hash to get the right
+token, makes the call, and pins the task with the engine's own strong-handle
+helper. The garbage collector moves the task within a frame, so the current
+address gets read from the strong slot every time and is never kept. When the
+task's status gets to 5, the entity reference is in the task.
 
-One mistake is worth passing on. The pin is released only once the task has
-finished. Releasing it while the task was still running corrupted the heap and
-crashed the game two seconds later, inside an unrelated heap walk.
+The pin can only be released after the task has finished. When I released it
+while the task was still running, it corrupted the heap and the game crashed
+two seconds later, in a heap walk that had nothing to do with it.
 
-The result is `spawnObject`, `spawnVehicle` and `spawnPed` in the SDK. The full
-research log, with every experiment that crashed, is
+All of that ended up as `spawnObject`, `spawnVehicle` and `spawnPed` in the
+SDK. The full research log, with every experiment that crashed, is in
 [docs/SPAWNING.md](https://github.com/0x000NULL/vicehook/blob/main/docs/SPAWNING.md).
 
 ──────────────────────────────────────────────────────────
 
-## The research tools are part of the hook
+## Console and tracer
 
-With about 4,700 natives unnamed, working out what a native does is most of the
-job, so the tools for it ship in the hook.
+About 4,700 natives don't have names, so most of the work is figuring out what
+a native does. The tools I use for that are part of the hook.
 
-The **native console** opens in game. Type a native's name and its arguments
-and the result shows below, with every call and result written to a log:
+The native console opens in game. You type a native's name and its arguments
+and the result shows up below it. Every call and result also gets written to a
+log:
 
 ```
 GET_ENTITY_COORDS me false          -> $1 = (123.40, -456.70, 21.03)
@@ -191,84 +200,85 @@ SET_ENTITY_COORDS me $1 false false false false -1.0
 GET_ENTITY_MODEL veh                -> $2 = 0x6B13B6B43F959856
 ```
 
-The **call tracer** watches the game's own scripts instead. `trace NAME` logs
-each distinct call to a native with its decoded arguments, its result and the
-calling script thread. `trace count 10` counts calls to every native for ten
-seconds, so doing something in game during the count, such as opening a door or
-starting a car, shows which natives it uses.
+The call tracer is for watching the game's own scripts. `trace NAME` logs each
+distinct call to a native, with the decoded arguments, the result, and which
+script thread called it. `trace count 10` counts calls to every native for ten
+seconds. If you do something in game while it's counting, like open a door or
+start a car, you can see which natives that uses.
 
-Research like this is also how you find out that a name lies. `SET_PLAYER_MODEL` does
-nothing in this build: it only queues a request in a ring no code reads, and no
-game script calls it. The game's own switch between the two leads uses a
-different native, so the menu's "Change model" spawns a ped of the model and
-switches the player into it the same way.
+This is also how you find out a name is wrong. `SET_PLAYER_MODEL` doesn't do
+anything in this build. It only queues a request in a ring that no code reads,
+and no game script calls it. When the game switches between the two leads it
+uses a different native. So "Change model" in the menu spawns a ped of that
+model and switches the player into it the same way the game does.
 
 ──────────────────────────────────────────────────────────
 
 ## What a new build breaks
 
-Not everything a hook needs is a native. Seven engine functions and globals are
-found by byte pattern: the strong-handle helper and its release, the script VM's
-function caller and object allocator, the two spaces of its garbage collector,
-and the autosave job. A pattern must match exactly once in the game image. One
-that does not leaves its result empty, the log says why, and the features that
-need it turn themselves off.
+Not everything the hook needs is a native. Seven engine functions and globals
+are found by byte pattern: the strong-handle helper and its release, the script
+VM's function caller and object allocator, the two spaces of its garbage
+collector, and the autosave job. A pattern has to match exactly once in the
+game image. If it doesn't, that result is left empty, the log says why, and the
+features that need it turn off.
 
-The same goes for the game's thread-local slot. Under a layer the game's
-`gs:[0x58]` reads are redirected to a slot of the layer's own, which differs
-between runs, so the slot is found the way it is used, not assumed.
+The game's thread-local slot is handled the same way. Under a layer, the game's
+`gs:[0x58]` reads get redirected to a slot that belongs to the layer, and it's
+different from run to run. So the hook finds the slot the same way the game
+uses it and doesn't assume where it is.
 
-A table of known builds covers the rest. Features that read the layout of the
-story's script programs stay off until that layout has been checked against a
-build, and say they don't know the build instead of reading the wrong memory.
-None of this has been tried on a PC build, since none exists yet: the code is
-ready for one, and that is all I can claim.
+For everything else there's a table of known builds. Features that read the
+layout of the story's script programs stay off until that layout has been
+checked against a build. On a build the table doesn't have, they say they
+don't know the build and don't read the wrong memory. I haven't been able to
+try any of this on a PC build because there isn't one yet. The code is ready
+for one, but that's all I can say.
 
 ──────────────────────────────────────────────────────────
 
 ## Plugins, Lua and hot reload
 
-ViceHook loads every `.asi` beside it, and loads each from a copy in a temp
-folder. That is what makes hot reload work: you can rebuild a plugin straight
-into the mods folder while the game runs, then press Insert to unload and
-reload them all.
+ViceHook loads every `.asi` that's next to it, and it loads each one from a
+copy in a temp folder. That's how hot reload works. You can rebuild a plugin
+straight into the mods folder while the game is running, and then press Insert
+to unload and reload all of them.
 
-Since 0.9.0 the menu also runs Lua 5.4 mods, which need no compiler. A mod can
-call natives by name, add menu pages, bind hotkeys and run code each frame. It
-is sandboxed: no file access outside its own folder, no `os.execute` and no
-`require`. A mod that fails is turned off alone, with its file and line in the
-log.
-
-──────────────────────────────────────────────────────────
-
-## Testing
-
-Most of it is tested without the game. A self-test program maps the game's
-executable, binds natives as the hook does in game and searches for the seven
-patterns; others test plugin loading from copies, the overlay's rendering, the
-menu's settings and the Lua sandbox.
-
-In game, the menu checks itself: reads and writes, spawning, teleports, the
-garage, the story flow, the menu and its keys. On 2026-12-15 the code of
-release 0.10.0 passed all 59 checks under VIctory and under larp.
+Since 0.9.0 the menu also runs Lua 5.4 mods, so you don't need a compiler. A
+mod can call natives by name, add menu pages, bind hotkeys and run code every
+frame. It's sandboxed, so there's no file access outside its own folder, no
+`os.execute` and no `require`. If a mod fails, only that mod gets turned off,
+and the log has its file and line.
 
 ──────────────────────────────────────────────────────────
 
-## Wrapping up
+## Tests
 
-What is unknown is still most of it: about 4,700 natives have no name, and the
-arguments typed `Any` in the named ones are unknown. The console writes a record
-of every call for exactly that reason.
+Most of it gets tested without the game. There's a self-test program that maps
+the game's exe, binds natives the same way the hook does in game, and searches
+for the seven patterns. Other tests cover loading plugins from copies, the
+overlay's rendering, the menu's settings and the Lua sandbox.
+
+In game, the menu has its own self-test. It covers reads and writes, spawning,
+teleports, the garage, the story flow, and the menu and its keys. On 2026-12-15
+the code for release 0.10.0 passed all 59 checks under VIctory and under larp.
+
+──────────────────────────────────────────────────────────
+
+## Still open
+
+Most of the game is still unknown. About 4,700 natives don't have a name, and
+in the ones that do, the arguments typed `Any` are unknown. That's why the
+console logs every call.
 
 The code is at
-[github.com/0x000NULL/vicehook](https://github.com/0x000NULL/vicehook), releases
-and a checksummed mirror at
-[projects.ethanaldrich.net/vicehook](https://projects.ethanaldrich.net/vicehook/),
-and what to check on a later build is in
+[github.com/0x000NULL/vicehook](https://github.com/0x000NULL/vicehook), and the
+releases and a mirror with checksums are at
+[projects.ethanaldrich.net/vicehook](https://projects.ethanaldrich.net/vicehook/).
+What to check on a later build is in
 [docs/NEW-BUILD.md](https://github.com/0x000NULL/vicehook/blob/main/docs/NEW-BUILD.md).
-The patches and reports other people sent are credited in the README. For the
-game's files, there are the write-ups of its
-[RPF9 archives](/blog/rpf9-format) and its
+The people who sent patches and reports are credited in the README. I also
+wrote up the game's [RPF9 archives](/blog/rpf9-format) and its
 [save files](/blog/gta6-save-format).
 
 ──────────────────────────────────────────────────────────

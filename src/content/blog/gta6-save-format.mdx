@@ -2,64 +2,52 @@
 id: "gta6-save-format"
 date: "12-15-2026"
 title: "Reverse-engineering GTA VI's save files"
-description: "How GTA VI stores a story save: two blobs, three checks, white-box AES, LZ4 and a JSON document of 82 blocks, and how a browser page writes one back."
+description: "How GTA VI's story saves work: the header and checksums, the AES and LZ4 layers, the tag at the end, the 82 JSON blocks, and how to write one back."
 author: "Ethan Aldrich"
 tags: ["reverse-engineering", "file-formats", "gta-vi"]
 ---
 
-A GTA VI story save looks small from the outside: a folder with a manifest and
-two files. Inside the larger file are four layers (a cipher, padding,
-compression and a container), a 32-byte tag that only the game's own code can
-compute, and a JSON document of 82 blocks whose keys are all hashes.
+I made a [save editor](https://projects.ethanaldrich.net/gta6-save-editor/) for
+GTA VI that runs in the browser. You open your save, change what you want, and
+download a new one that the game will load. To build it I had to figure out how
+the save files work, so I wrote down what I found.
 
-I took it apart to build a
-[save editor](https://projects.ethanaldrich.net/gta6-save-editor/) that runs in a
-browser tab. It opens a save, edits any field, and writes back a save the game
-loads. Nothing is installed and nothing is uploaded.
-
-This post is about the format, and about the three problems that took the
-longest: a tag with no key to recover, a schema with no names, and a story
-position that turned out to be a graph. The specification, field by field, is
-[FORMAT.txt](https://projects.ethanaldrich.net/gta6-save-editor/FORMAT.txt.html),
-and the code is at
-[github.com/0x000NULL/gta6-save-editor](https://github.com/0x000NULL/gta6-save-editor).
-It follows the write-up of the game's
-[RPF9 archives](/blog/rpf9-format).
+The short version is in
+[FORMAT.txt](https://projects.ethanaldrich.net/gta6-save-editor/FORMAT.txt.html)
+and the code is on
+[GitHub](https://github.com/0x000NULL/gta6-save-editor). This post is the long
+version. I wrote one like it for the game's
+[RPF9 archives](/blog/rpf9-format) a few days ago.
 
 ══════════════════════════════════════════════════════════
 
-## How I worked
+## Setup
 
-Everything here is for one build, the Xbox Series build 1.0.2.1, and for the
-saves it writes when it runs on a PC under VIctory or larp. Both keep the same
-folders and files.
+This is all for one build of the game, Xbox Series 1.0.2.1, running on a PC
+under VIctory or larp. Both of those save the same way.
 
-There were three sources. The first was saves the game wrote itself, compared
-two at a time: a script lists the fields that differ between two saves, by
-name, and that is how a field's meaning gets pinned down. The second was a
-running game, whose memory holds a full description of every struct a save
-uses. The third was the executable, for the parts that are code rather than
-data: the checksums, the cipher and the tag.
+I worked from saves the game made, the game while it was running, and the
+game's exe. A lot of it was comparing two saves to see which fields changed.
 
-Then the changes that mattered were loaded in the game. The spec marks what was
-tested in the game and what was only read from its code, and I do the same
-below.
-
-The repository holds no game data. The inputs the build reads (cipher tables,
-the schema, the names) come from your own copy of the game and are never
-committed.
+None of the game's files are in the repo. The build reads what it needs from
+your own copy of the game.
 
 ──────────────────────────────────────────────────────────
 
-## Two blobs and a manifest
+## What's on disk
 
-A save container is a folder named `<name>~<16 hex digits>` holding one folder
-per version, `v<N>`. The highest `N` is the current save. Each version holds
-three files: `manifest`, blob `0` (the save data) and blob `1` (a header of
-0x128 bytes). There are three kinds of container: `SARC00NN` for a story save
-slot, `Player`, and `SettingsProfileSettings`.
+A save is a folder named `<name>~<16 hex digits>`. Inside are version folders
+(`v1`, `v2` and so on), and the highest number is the current save. Each
+version folder has three files: `manifest`, `0` and `1`. File `0` is the actual
+save. File `1` is a small header (0x128 bytes) that mostly copies values out of
+file `0`.
 
-Blob 0 starts with a 0x170-byte header:
+There are three kinds of save folder. `SARC00NN` is a story slot. `Player` and
+`SettingsProfileSettings` are the other two. Those aren't encrypted or
+compressed (one is a table of 32-bit words and the other is plain JSON), so I'm
+not going to cover them.
+
+File `0` starts with a 0x170-byte header:
 
 ```
 +0x00  "ASAV"            +0x04  version (2)
@@ -73,239 +61,239 @@ Blob 0 starts with a 0x170-byte header:
 +0x160 checksum          +0x168 length of blob 0
 ```
 
-The player and settings payloads that follow it are plain: a table of 32-bit
-words, and indented JSON. Only the story save is compressed and encrypted, and
-the rest of this post is about that one.
+──────────────────────────────────────────────────────────
 
-Blob 1 is a second, smaller header: a version (6), the length of blob 0, a hash
-of blob 0, a hash of its own fields, the time, the label, and copies of three
-of blob 0's header fields.
+## Checksums
+
+When the game loads a save it checks things in this order: the version, length
+and two hashes in file `1`, then the header checksum in file `0`, then a
+32-byte tag at the end of the story data. I'll get to the tag further down.
+
+The hashes are all Jenkins one-at-a-time. The header one uses the seed
+`0x4BF672ED`, and you zero out the checksum field before hashing. One thing to
+know if you write your own: the game sign-extends each byte. A normal version
+of the hash will match until the data has a byte above 0x7F in it, and then it
+won't.
 
 ──────────────────────────────────────────────────────────
 
-## Three checks before the game trusts a save
+## Which save the game loads
 
-On load the game checks, in this order: blob 1's version, length and both of
-its hashes; blob 0's header checksum; and, for the story, the tag at the end of
-the payload.
+The game does not care about file dates. It loads the story save with the
+newest time in the header (+0x20, Unix seconds, also copied into file `1`). I
+tested this in game. My edited save still had its old header time, and the game
+loaded a newer autosave instead. When I put the current time in the header, it
+loaded my save. So the editor sets the time when you download.
 
-The hashes are all Jenkins one-at-a-time. One covers the whole of blob 0 with a
-seed of 0. One is chained over blob 1's own fields in a fixed order. The header
-checksum covers blob 0's 0x170 bytes with the checksum field zeroed, and its
-seed is `0x4BF672ED`. One detail matters when you reimplement it: this version
-sign-extends each byte, so a textbook one-at-a-time agrees with it only until
-the first byte above 0x7F.
+The load menu also reads from the header. Everything it shows comes from one
+32-bit value at +0x154. It doesn't use the label or the completion float that
+sit right next to it. Bits 31-25 are the overall completion and bits 24-18 are
+the story completion, both stored as `min(127, round(1.27 x percent))`. Bits
+15-8 are a number that picks which mission name and text to show. The game
+writes this value again every time it autosaves.
 
-──────────────────────────────────────────────────────────
-
-## Which save the game opens
-
-Two header fields decide what you see when the game starts, and neither is the
-obvious one.
-
-The time at +0x20 is Unix seconds, mirrored in blob 1. At start the game opens
-the story save with the newest header time. File times do not matter. I tested
-that in the game: an edited save with its old time lost to a newer autosave
-beside it, and the same save stamped with the current time was the one opened.
-So the editor stamps the time when it writes a save.
-
-The load-menu word at +0x154 packs three things. Bits 31-25 hold the overall
-completion and bits 24-18 the story completion, each as
-`min(127, round(1.27 x percent))`. Bits 15-8 hold an index into the game's
-mission list, which picks the mission name and text the menu shows. The menu
-reads this word, not the label and not the completion float beside it, and the
-game writes it again with each autosave.
-
-That mission list is one of the things I have not decoded. The index is known
-for 16 missions, read from the game's own autosaves. For any other mission the
-editor keeps the old index, and the menu shows the old name until the game's
-next autosave.
+I still haven't figured out the list that number points into. I only have it
+for 16 missions, and I got those by looking at autosaves the game made. If you
+skip to a mission I don't have, the editor keeps the old number, so the menu
+shows the old mission name until the game autosaves again.
 
 ──────────────────────────────────────────────────────────
 
-## Four layers
+## Encryption and compression
 
-The story payload, outermost first:
+The story data has four layers. From the outside in:
 
-1. **AES-256 in counter mode**, covering everything up to the last 32 bytes.
-   The counter starts at a constant.
-2. **PKCS#7 padding** to 16 bytes.
-3. **LZ4**, block format with no frame.
-4. **A JSAV document**: the magic `JSAV`, version 3, a count of code blocks and
-   a count of script blocks, one record per block (name hash, flag, offset,
-   size), then one JSON text that those records point into.
+1. AES-256 in counter mode over everything except the last 32 bytes. The
+   counter starts at a constant.
+2. PKCS#7 padding to 16 bytes.
+3. LZ4, raw block format.
+4. A `JSAV` document: version 3, a count of code blocks and of script blocks, a
+   record for each block (name hash, flag, offset, size), then one big JSON
+   text that the records point into.
 
-The JSON text ends with a NUL and is then NUL-padded past the next multiple of
-16. That is one to 16 NULs, or 17 when the text ends one byte short of a
-multiple, which three of the game's own saves do. That last case went into the
-spec on 2026-12-07, and rebuilding a save byte for byte depends on it.
+The JSON text ends with a NUL byte and then gets padded with more NULs to get
+past the next multiple of 16. That's normally 1 to 16 NULs. If the text ends
+one byte short of a multiple it's 17, and three of the game's own saves do
+that. That case wasn't in my spec until 2026-12-07. You need it if you want the
+rebuilt save to be byte-for-byte the same.
 
-The cipher is a white-box implementation: the key is folded into lookup tables
-and never appears as a key. I did not recover it. Counter mode only ever runs
-the block cipher in one direction, so the same tables that read a save also
-write one.
-
-──────────────────────────────────────────────────────────
-
-## A tag with no key
-
-The last 32 bytes are a tag over everything before them: SHA-256 started from a
-fixed inner state, with 64 bytes already counted, and finished by a white-box
-transform. The game checks it on load.
-
-There is no key to extract here either. The tag is not an HMAC or an RSA
-signature in any way I could test; only the game's code computes it. So the
-editor runs the game's code.
-
-That took a small toolchain. One script maps the executable into a process and
-runs the signing routine natively. A Python x86-64 interpreter runs the same
-routine again and records every page it reads. From those two runs a snapshot
-keeps the code and data the routine reaches, and a compiler turns that x86 into
-JavaScript. The JavaScript is checked against the native signer on 40 test
-vectors, and it is what the page runs when it rebuilds a save.
-
-The first save rebuilt this way loaded in the game on 2026-11-30.
+The AES is a white-box version. That means there's no key stored anywhere,
+it's built into lookup tables. I never got the key out, and it turns out I
+don't need it. Counter mode only runs the cipher one way, so the same tables
+work for decrypting and encrypting.
 
 ──────────────────────────────────────────────────────────
 
-## A schema read from a running game
+## The tag
 
-Decrypted and decompressed, the save is JSON in which nearly every key is a
-hash. A completed mission, for example, is this entry in one block:
+The last 32 bytes of the story data are a tag that covers everything before
+it. It's SHA-256, but it starts from a fixed state (like 64 bytes were already
+hashed), and then the result goes through another white-box step. The game
+checks it when it loads the save, so I had to be able to make it.
+
+I couldn't find a way to treat it like a normal HMAC or signature. The only
+thing that makes this tag is the game's own code, so that's what the editor
+uses. Here's how I got it into a web page:
+
+- A script loads the game's exe into a process and calls the signing function
+  directly.
+- An x86-64 interpreter in Python runs the same function and keeps track of
+  every memory page it reads.
+- From that I get a snapshot with only the code and data the function uses,
+  and another script turns that x86 into JavaScript.
+
+I check the JavaScript against the real function with 40 test inputs. That
+JavaScript is what runs in the page when it rebuilds a save. The first save I
+made this way loaded in the game on 2026-11-30.
+
+──────────────────────────────────────────────────────────
+
+## The JSON and its schema
+
+After all of that you get JSON, and almost every key in it is a hash. Here's
+what a finished mission looks like:
 
 ```
 {"$0xea0ddfb4":{"$data":"0x<hash of the mission id>"},"$0x56a4ee91":1}
 ```
 
-The JSON is written by the game's reflection-driven parser. Every struct a save
-uses is registered when the game starts, with each member's name hash, type and
-offset. So a running game holds the whole schema, including the lists that
-happen to be empty in the save you have.
+The game writes this JSON with a reflection system. When the game starts, it
+registers every struct that can be in a save, with the name hash, type and
+offset of each member. So if the game is running, the whole schema is sitting
+in memory, even for lists that are empty in the save you have.
 
-I read it out of the running process, with no debugger: find the parser's
-struct objects by their vtable, then walk each one's members. Matching the 82
-blocks of a save against those structs by their member hashes gave an exact
-match for all 82. That is what lets the editor grow and shrink lists, and give
-a new entry every field the game would write.
+I read it out of the running game's memory. You don't need a debugger for it,
+all you need is to be able to read the process's memory. I found the parser's
+struct objects by their vtable and went through the members of each one. Then
+I matched the 82 blocks in a save to those structs using the member hashes,
+and all 82 matched exactly. This is what lets the editor add and remove items
+in a list, and fill in a new item with the same fields the game would.
 
-A member's type decides how its value is written: a hash string is
-`{"$data":"0x1234abcd"}`, a vector is `{"$x":..,"$y":..,"$z":..}`, and floats
-carry six decimals, which matters for a byte-for-byte rebuild.
+How a value is written depends on its type. A hash string looks like
+`{"$data":"0x1234abcd"}`, a vector looks like `{"$x":..,"$y":..,"$z":..}`, and
+floats always have six decimals. The six decimals matter if you want
+byte-for-byte rebuilds.
 
-Names were a separate job. Keys are case-sensitive Jenkins hashes of the member
-names. Hashing every printable string in the process against the hashes in the
-save named all 82 blocks. Field names are compile-time hashes, so most are not
-in memory at all. A dictionary search over one- and two-word names built from
-the game's vocabulary found more, and the editor marks those as guesses. The
-rest are still hashes.
-
-──────────────────────────────────────────────────────────
-
-## 82 blocks
-
-The game's code writes 38 of the blocks and its scripts write 44. Most are
-what their names say: `Inventory_2`, `Garages`, `Collectibles_2`,
-`ScriptTextMessage`.
-
-`Stats_2` holds every tracked stat and keeps its three name tables in the block
-itself, so a stat reads as something like `ammo.group_rifle` at a character's
-scope.
-
-`Vehicles` is a format inside the format. Each vehicle is an id, a version, a
-CRC-32 and a run of bytes that the CRC covers: ten chunks holding the vehicle
-itself, body damage, the parked position, the licence plate and so on. The
-body is a list of part ids, each the hash of a part name. A stock car listed
-140 parts; after modding it, 133, with 25 removed and 18 added.
+The names took more work. The keys are case-sensitive Jenkins hashes of the
+member names. I hashed every readable string in the game's memory and compared
+them to the hashes in the save, and that got me the names of all 82 blocks.
+Most field names aren't in memory because they get hashed when the game is
+compiled. I ran a dictionary search with one- and two-word names built from
+words the game uses, and that found some more. The editor marks those as
+guesses. Everything else is still shown as a hash.
 
 ──────────────────────────────────────────────────────────
 
-## What the game does to an edited save
+## The blocks
 
-Things I changed and then loaded in the game:
+There are 82 blocks. 38 are written by the game's code and 44 by its scripts.
+Most of them are what they sound like (`Inventory_2`, `Garages`,
+`Collectibles_2`, `ScriptTextMessage`).
 
-- **Money is an inventory item**, not a number in a header: item hash
-  `0x7c407083`, with its quantity the amount. There is one in Jason's inventory
-  and one in Lucia's, and the cash slot is capped at $20,000. A copy in
-  `Stats_2` lags behind the items, and `ScriptBankLedger` is only the
-  transaction history: it does not set the amounts.
-- **Quantities are capped on load.** Pistol ammo set to 250 came back as 100.
-- **A collectible's `stateFlags` of 1 means found.** Setting five raised the
-  in-game count by three; the other two are not in that count.
-- **An edited relationship score** between Jason and Lucia is kept.
+`Stats_2` has every stat in it, plus three tables of names, so a stat reads
+like `ammo.group_rifle` for a character.
+
+`Vehicles` is the strange one. Each vehicle is an id, a version, a CRC-32 and a
+chunk of binary data, and the CRC is over that data. The data has ten chunks in
+it: the vehicle, body damage, where it's parked, the license plate, and so on.
+The body is stored as a list of part ids, and each id is the hash of a part
+name. A stock car had 140 parts. After it was modded it had 133, because 25
+were removed and 18 were added.
 
 ──────────────────────────────────────────────────────────
 
-## The story is a graph
+## Things I changed and loaded
 
-The obvious ways to skip ahead do not work.
+Here's what happened when I changed things and loaded the save in the game:
 
-Copying the story blocks from a later save into an earlier one fails. I tested
-it on 2026-11-30 and the game fell back to the earlier point.
+- Money isn't a number in the header. It's an inventory item (hash
+  `0x7c407083`) and the quantity is the amount. Jason has one and Lucia has
+  one. The most the slot holds is $20,000. `Stats_2` has a copy of each amount
+  but it's behind the real one, and `ScriptBankLedger` is just the list of
+  transactions. It doesn't set the amounts.
+- Item counts are capped when the save loads. I set pistol ammo to 250 and it
+  came back as 100.
+- Setting a collectible's `stateFlags` to 1 marks it found. I set five and the
+  count in game went up by three. The other two aren't part of that count.
+- I changed the relationship score between Jason and Lucia and it stayed.
 
-Marking missions complete does less than it looks. Adding an entry like the one
-above to `ScriptGameCompletion`, and raising both completion figures by 0.99
-for each, works: the game shows the new completion in the pause menu, treats
-the missions as done, and keeps them in its own later saves. But that records
-them only. The story itself does not move.
+──────────────────────────────────────────────────────────
 
-The story position is the block `ScriptFlow`. The story is a graph of 13,339
-steps run by game script, and the block lists the steps in progress and the
-steps finished. A mission is a step that waits for a result, and its result
-ends some steps and starts others. A consistent later position needs
-`ScriptFlow`, `ScriptGameCompletion`, `ContentTags`, `ScriptContentPersistent`,
-`Discovery` and four `Stats_2` rows written together, the way the game writes
-them when missions are passed.
+## Skipping the story
 
-So the editor's Missions tab runs the story graph forward itself. It lists
-every mission of the story flow, 266 content nodes, and a skip plays the graph
-to the target, then writes those blocks and sets the header as the game's
+There are two simple ways you'd think would work. They don't.
+
+The first is copying the story blocks from a later save into an earlier one. I
+tried it on 2026-11-30 and the game just went back to the earlier point.
+
+The second is marking missions as complete. You add an entry like the one above
+to `ScriptGameCompletion` and add 0.99 to both completion numbers for each
+mission. This does work in a way. The pause menu shows the higher percentage,
+the game treats those missions as done, and it keeps them in the saves it makes
+after that. But the story doesn't move forward.
+
+The way it actually works is the story is a graph with 13,339 steps that the
+game's scripts run, and a block called `ScriptFlow` keeps track of which steps
+are in progress and which are finished. A mission is just a step that's waiting
+for a result. When the result comes in, some steps end and other steps start.
+To move the story to a later point you have to write `ScriptFlow`,
+`ScriptGameCompletion`, `ContentTags`, `ScriptContentPersistent`, `Discovery`
+and four `Stats_2` rows at the same time, the same way the game does when you
+pass a mission.
+
+So the Missions tab in the editor runs the graph itself. It lists the story
+missions (there are 266 content nodes). When you skip to one, it runs the graph
+forward to that point, writes those blocks, and sets the header the way an
 autosave would.
 
-On 2026-12-03, saves skipped to the start of chapters 2 to 5 and to the end of
-the story all loaded. The game wrote its own save from the ends and from
-chapters 2, 3 and 5. At chapter 4 the chapter's first mission started by
-itself, which 27 story missions do as soon as they are on offer, and no save
-was written while I watched.
+I tested skips to the start of chapters 2, 3, 4 and 5 and to the end of the
+story on 2026-12-03. All of them loaded. After loading the end, and chapters 2,
+3 and 5, the game made its own save. At chapter 4 the first mission of the
+chapter started on its own. 27 story missions do that as soon as they're
+available. The game didn't save while I was watching that one.
 
-A skip does not write what the passed missions would have handed out: money,
-items, unlocks. Playing missions by hand after a skip is not tested.
-
-──────────────────────────────────────────────────────────
-
-## Testing a writer the game has to accept
-
-A save editor that writes a bad save costs someone their playthrough, so the
-checks run before every release of the page:
-
-- Every container round-trips byte for byte.
-- The game's own load checks, run natively, pass on every save the tests
-  produce.
-- The built page is driven in headless Chrome through its tabs, an edit, a
-  rebuild and a story skip, and the skip is compared field by field with the
-  story engine's own output.
-
-The page also protects the save it is given: before anything is written it
-lists what changes, and the first download also downloads the save exactly as
-it was opened.
+A skip doesn't give you the stuff the skipped missions would have given you,
+like money, items and unlocks. I also haven't tested playing missions normally
+after a skip.
 
 ──────────────────────────────────────────────────────────
 
-## Wrapping up
+## Tests
 
-What is still open is written down as open: the mission list behind the
-load-menu index, the field names that are guesses or still hashes, and what a
-skipped mission would have handed out. It is tested on one build, 1.0.2.1, and
-in Chrome; other browsers are not tested.
+A bad save could cost someone their whole playthrough, so I run these before
+every release of the page:
+
+- Every save folder gets read and written back, and the result has to be
+  byte-for-byte the same.
+- The game's own load checks are run natively on every save the tests make,
+  and they have to pass.
+- Headless Chrome opens the built page and goes through the tabs, makes an
+  edit, rebuilds the save and does a story skip. The skip is compared field by
+  field with what the story engine makes on its own.
+
+The page also shows you a list of every change before it writes anything. The
+first time you download, it also downloads a copy of your save exactly how you
+opened it.
+
+──────────────────────────────────────────────────────────
+
+## Still open
+
+Things I still don't know or haven't done:
+
+- the mission list that the load menu number points into
+- a lot of the field names
+- what the skipped missions hand out
+- any build other than 1.0.2.1, and any browser other than Chrome
 
 The editor is at
-[projects.ethanaldrich.net/gta6-save-editor](https://projects.ethanaldrich.net/gta6-save-editor/),
-the format spec is
-[FORMAT.txt](https://projects.ethanaldrich.net/gta6-save-editor/FORMAT.txt.html),
-and the code that builds the page is at
+[projects.ethanaldrich.net/gta6-save-editor](https://projects.ethanaldrich.net/gta6-save-editor/)
+and the source is at
 [github.com/0x000NULL/gta6-save-editor](https://github.com/0x000NULL/gta6-save-editor).
-The same work produced [vicerpf](https://github.com/0x000NULL/vicerpf) for the
-game's archives and [ViceHook](https://github.com/0x000NULL/vicehook), a script
-hook for story mode.
+My other two GTA VI tools are
+[vicerpf](https://github.com/0x000NULL/vicerpf) for the archives and
+[ViceHook](https://github.com/0x000NULL/vicehook), which is a script hook for
+story mode.
 
 ──────────────────────────────────────────────────────────
 
