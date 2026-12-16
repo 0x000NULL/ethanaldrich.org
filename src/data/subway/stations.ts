@@ -23,7 +23,7 @@ export const STATIONS: Station[] = [
     status: "operational",
     dates: "2015 to 2020",
     summary:
-      "West Career & Technical Academy, Las Vegas: a Graphic Design diploma, which is where the visual side of this map comes from. The technical line starts after it.",
+      "West Career & Technical Academy, Las Vegas: a Graphic Design diploma. That's where the visual side of this map comes from. The technical line starts after it.",
   },
   {
     code: "E-02",
@@ -82,7 +82,7 @@ export const STATIONS: Station[] = [
     // certificate was to hand, and an invented date on a verifiable credential
     // is worse than none.
     summary:
-      "ITIL v4 Foundations: the service-management terms (incident, problem, change and service request) that I use for the GLPI ITSM setup at both companies.",
+      "ITIL v4 Foundations: the service-management terms I use for the GLPI ITSM setup at both companies. That's incident, problem, change and service request.",
     stack: [
       "Incident management",
       "Problem management",
@@ -100,7 +100,7 @@ export const STATIONS: Station[] = [
     dates: "Sep 2026",
     hasBody: true,
     summary:
-      "CompTIA Security+ (SY0-701), earned September 2026: threats and attacks, security architecture, operations and incident response, and governance. It's the credential behind the detection stack it interchanges with.",
+      "CompTIA Security+ (SY0-701), earned September 2026: threats and attacks, security architecture, operations and incident response, and governance. It's the credential behind the detection stack at its interchange.",
     stack: [
       "Threats & attacks",
       "Security architecture",
@@ -134,7 +134,7 @@ export const STATIONS: Station[] = [
     status: "operational",
     dates: "Oct 2026",
     summary:
-      "CompTIA PenTest+, earned October 2026: scoping and planning, reconnaissance, exploitation, and writing findings up so someone can act on them, which is the part that matters most day to day.",
+      "CompTIA PenTest+, earned October 2026: scoping and planning, reconnaissance, exploitation, and writing findings up so someone can act on them. That last part matters most day to day.",
     stack: [
       "Scoping & planning",
       "Reconnaissance",
@@ -151,7 +151,7 @@ export const STATIONS: Station[] = [
     status: "operational",
     dates: "Sep 2026",
     summary:
-      "CompTIA Project+ (PK0-005), earned September 2026: project scoping, scheduling, communication and delivery, which is what running a $750K budget and multi-site rollouts takes.",
+      "CompTIA Project+ (PK0-005), earned September 2026: project scoping, scheduling, communication and delivery. That's what running a $750K budget and multi-site rollouts takes.",
     stack: [
       "Project scoping",
       "Scheduling",
@@ -203,7 +203,7 @@ export const STATIONS: Station[] = [
   },
   {
     code: "E-12",
-    name: "WGU — B.S. Cybersecurity",
+    name: "WGU B.S. Cybersecurity",
     nameJa: "学士課程",
     lineCodes: ["E"],
     grid: { gx: 23, gy: 4 },
@@ -331,7 +331,7 @@ export const STATIONS: Station[] = [
     status: "operational",
     hasBody: true,
     summary:
-      "Chief Technology Officer: security operations, infrastructure and software for 314 employees across eight locations; 99.993% uptime since 2023 on a $750K annual IT budget.",
+      "Chief Technology Officer: security operations, infrastructure and software for 314 employees across eight locations. Uptime has been 99.993% since 2023, on a $750K annual IT budget.",
     dates: "Sep 2021 to Present",
     stack: [
       "Wazuh",
@@ -373,7 +373,7 @@ export const STATIONS: Station[] = [
     grid: { gx: 8, gy: 0 },
     status: "operational",
     summary:
-      "Sole responder for 314 employees across eight sites: Wazuh, Suricata and Zeek for detection, Graylog and Elasticsearch for aggregation, Microsoft Defender and Sentinel on the Windows and Azure estate, plus forensic investigation of suspect endpoints.",
+      "Sole responder for 314 employees across eight sites. Wazuh, Suricata and Zeek do detection, and Graylog and Elasticsearch do aggregation. Microsoft Defender and Sentinel cover the Windows and Azure side. I also do forensic investigation of suspect endpoints.",
     stack: ["Wazuh", "Suricata", "Zeek", "Defender", "Sentinel", "Forensics"],
   },
   {
@@ -384,7 +384,7 @@ export const STATIONS: Station[] = [
     grid: { gx: 11, gy: 0 },
     status: "operational",
     summary:
-      "Own PCI DSS across every payment system: recurring audits, vulnerability remediation cycles and defence of a live cardholder data environment, backed by AD hardening and network segmentation.",
+      "I own PCI DSS across every payment system. That's recurring audits, vulnerability remediation cycles and defending a live cardholder data environment. AD hardening and network segmentation back it up.",
     stack: ["PCI DSS", "Active Directory", "Group Policy", "VLAN segmentation"],
   },
   {
@@ -395,7 +395,7 @@ export const STATIONS: Station[] = [
     grid: { gx: 14, gy: 0 },
     status: "operational",
     summary:
-      "The distributed application stack that replaced paper company-wide: digital check-in/check-out at ~5,600 transactions a day, claims management, vehicle inspections and a rental workflow engine, on DigitalOcean Kubernetes.",
+      "The distributed application stack that replaced paper across the company. It covers digital check-in/check-out at ~5,600 transactions a day, claims management, vehicle inspections and a rental workflow engine. It runs on DigitalOcean Kubernetes.",
     stack: ["Node.js", "Express", "MongoDB", "Nginx", "Kubernetes"],
   },
   {
@@ -406,7 +406,7 @@ export const STATIONS: Station[] = [
     grid: { gx: 17, gy: 0 },
     status: "operational",
     summary:
-      "Maverik: a C#/.NET API wrapper over the mainframe rental platform's Bluezone HLLAPI interface, improving operational efficiency by 85%.",
+      "Maverik: a C#/.NET API wrapper over the mainframe rental platform's Bluezone HLLAPI interface. It improved operational efficiency by 85%.",
     stack: ["C#", ".NET", "HLLAPI"],
   },
   {
@@ -418,7 +418,7 @@ export const STATIONS: Station[] = [
     status: "operational",
     terminus: true,
     summary:
-      "Internal Model Context Protocol servers putting the rental, fleet-reporting and rate-management SQL Server databases behind an agent-callable interface.",
+      "Internal Model Context Protocol servers. They put the rental, fleet-reporting and rate-management SQL Server databases behind an interface agents can call.",
     stack: ["MCP", "SQL Server", "Python"],
   },
 
@@ -472,7 +472,7 @@ export const STATIONS: Station[] = [
     grid: { gx: 12, gy: 9 },
     status: "operational",
     summary:
-      "Fruit Basket: 15 console emulators and one launcher for Windows, macOS and Linux; no BIOS files needed. One fruit for each console, from the Atari 2600 to the PS2 and PSP; the launcher installs and updates them.",
+      "Fruit Basket: 15 console emulators and one launcher for Windows, macOS and Linux. No BIOS files needed. There's one fruit for each console, from the Atari 2600 to the PS2 and PSP. The launcher installs and updates them.",
     links: [
       {
         label: "Fruit Basket: emulators and recompilers, one per console",

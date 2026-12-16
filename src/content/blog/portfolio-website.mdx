@@ -10,20 +10,20 @@ tags: ["nextjs", "react", "typescript", "svg", "accessibility"]
 
 This site used to look like an old AMI BIOS desktop. It had a boot sequence,
 draggable windows and a hidden Snake game. It was fun, but the actual content
-was buried under all of that, and it used `eval`-style expression parsing that
-I never liked. So I tore it down and rebuilt it as an interactive subway map
-that looks like the Tokyo Metro map. A subway map fit pretty well, because my
-career has things that ran in parallel, places where two of them meet, and
-some that aren't finished yet.
+was buried under all of that. It also used `eval`-style expression parsing
+that I never liked. So I tore it down and rebuilt it as an interactive subway
+map that looks like the Tokyo Metro map. A subway map fit pretty well. My
+career has things that ran in parallel and places where two of them meet.
+Some of it isn't finished yet.
 
 Education, career, projects and side interests are the lines. Milestones and
-case studies are the stations. The animated trains show what's "now serving",
-and the service alerts are for work that's in progress.
+case studies are the stations. The animated trains show what's "now serving".
+The service alerts are for work that's in progress.
 
 ## How the code is laid out
 
-The code is in layers, and the bottom layers don't touch the DOM at all, so I
-can unit test them without a browser:
+The code is in layers. The bottom layers don't touch the DOM at all, so I can
+unit test them without a browser:
 
 | Layer | Lives in | Responsibility |
 | --- | --- | --- |
@@ -40,9 +40,9 @@ station is a data edit and I don't have to touch a component.
 
 Every station is a plain object on an integer grid. There's a
 `validateConfig()` function that runs as a test before I trust any rendering.
-It checks that every segment is octolinear (0/45/90°), that transfers and
-trains point at real stations, that no two roundels overlap, and that
-interchange "peanuts" are a reasonable distance apart.
+It checks that every segment is octolinear (0/45/90°). It checks that
+transfers and trains point at real stations and that no two roundels overlap.
+It also checks that interchange "peanuts" are a reasonable distance apart.
 
 ```ts
 export function validateConfig(): ConfigIssue[] {
@@ -63,33 +63,33 @@ export function validateConfig(): ConfigIssue[] {
 
 ## Geometry, pan and zoom
 
-The one rule I have in the geometry layer is to never call the SVG path APIs
+The geometry layer has one rule. It never calls the SVG path APIs
 `getPointAtLength` / `getTotalLength`. jsdom doesn't implement them, so they'd
 break the tests. They also make it easy for the drawn path and the train
 animation to drift apart. So all the path math is plain TypeScript over the
-coordinates I wrote in the config. The `<path d>` and the train's position
-both come from the same polyline, so they can't disagree.
+coordinates in the config. The `<path d>` and the train's position both come
+from the same polyline, so they can't disagree.
 
 Pan and zoom is my own `{ x, y, k }` transform, where a screen point is
 `s = u * k + { x, y }`. It's about forty lines of pure functions and there's
 no `d3-zoom`. The trains run on a pure reducer driven by
-`requestAnimationFrame` deltas, and the whole simulation stops if the visitor
-has reduced motion turned on.
+`requestAnimationFrame` deltas. The whole simulation stops if the visitor has
+reduced motion turned on.
 
 ## Accessibility
 
-The `<svg>` is `role="img"`, and there's a screen-reader-only outline that
-mirrors the map as a real list of lines and stops, which you can go through
-with the arrow keys. Each line has a letter on its roundel, so you never have
-to tell lines apart by color alone. It still works if you're colorblind or
+The `<svg>` is `role="img"`. There's also a screen-reader-only outline that
+mirrors the map as a real list of lines and stops. You can go through it with
+the arrow keys. Each line has a letter on its roundel, so you never have to
+tell lines apart by color alone. It still works if you're colorblind or
 you print it in grayscale. Station panels are focus-trapped dialogs.
 
 ## What worked
 
-The config check caught layout mistakes before they got to the screen. Keeping
-the logic in pure modules meant I could test the interesting parts without a
-headless browser. And once the BIOS expression parser was gone, I could
-tighten the CSP to `'self'` with no `'unsafe-eval'` without any extra work.
+The config check caught layout mistakes before they got to the screen. The
+logic is in pure modules, so I could test the interesting parts without a
+headless browser. Once the BIOS expression parser was gone, I could tighten
+the CSP to `'self'` with no `'unsafe-eval'`. That took no extra work.
 
 The source is on [GitHub](https://github.com/0x000NULL) if you want to look at
 it.

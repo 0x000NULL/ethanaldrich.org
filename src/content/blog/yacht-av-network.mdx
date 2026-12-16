@@ -21,8 +21,9 @@ Both boats needed the same things:
 - separate networks for crew, guests and IoT devices
 
 The part that was different from a normal job was the two Starlinks per yacht.
-Each one is on a different plan, so the boat gets cheap service when it's
-cruising the US coast and still has coverage internationally or in open ocean.
+Each one is on a different plan. So the boat gets cheap service when it's
+cruising the US coast, and it still has coverage internationally or in open
+ocean.
 
 ## The boats
 
@@ -36,18 +37,18 @@ there was more to work around:
 - some equipment had to be moved to get better coverage
 - it had to work with the existing onboard systems (NMEA 2000 and so on)
 
-It has multiple decks and heavy steel construction, which blocks a lot of RF,
-so the access points had to be placed carefully.
+It has multiple decks and heavy steel construction, which blocks a lot of RF.
+So the access points had to be placed carefully.
 
 ### Princess Y72
 
 The Y72 is a 72-foot motor yacht from Princess, a British builder. It was a
-new install, so we could plan the cable runs and equipment locations from the
-start and coordinate with the shipyard during commissioning.
+new install. So we could plan the cable runs and equipment locations from the
+start, and work with the shipyard during commissioning.
 
-Even though the boats are different sizes, they got pretty much the same
-equipment and configuration. We kept the two installs the same on purpose so
-they're easier to maintain and support later.
+The boats are different sizes, but they got pretty much the same equipment and
+configuration. We kept the two installs the same on purpose. That makes them
+easier to maintain and support later.
 
 ## Two Starlinks per boat
 
@@ -56,29 +57,29 @@ Each yacht has two Starlink terminals on different service plans.
 ### Terminal 1: standard Starlink on the Roam plan
 
 The first terminal is a standard residential Starlink dish with the Roam plan.
-It's for US coastal and inland cruising and marina stays, and it's the primary
+It's for US coastal and inland cruising and marina stays. It's the primary
 internet whenever the boat is in US coverage. It costs a lot less per month
-than a maritime plan, data is unlimited on Roam, it performs well in US
+than a maritime plan, and data is unlimited on Roam. It performs well in US
 waters, and it can be moved between locations.
 
-Roam lets the dish be used anywhere in the US service area, so it works for
+Roam lets the dish be used anywhere in the US service area. So it works for
 coastal cruising from Florida to New England or along the Pacific coast.
 
 ### Terminal 2: maritime Starlink with Global Priority
 
 The second terminal is a maritime-rated dish with Global Priority service.
-It's for international waters and ocean crossings, anywhere outside US
-coverage (the Caribbean, the Mediterranean and so on), and as a backup when
-the primary goes down. It has global coverage including open ocean, the
-hardware is rated for marine conditions, it gets priority on the network so
-speeds are more consistent, and it works in motion at higher speeds.
+It's for international waters and ocean crossings. That's anywhere outside US
+coverage, like the Caribbean or the Mediterranean. It's also the backup when
+the primary goes down. It has global coverage including open ocean, and the
+hardware is rated for marine conditions. It gets priority on the network, so
+speeds are more consistent. It also works in motion at higher speeds.
 
 ### Failover
 
 The UniFi Dream Machine Pro manages both connections with multi-WAN load
 balancing. The standard Starlink is the primary WAN in US waters. The maritime
-one is the secondary, and it's either the failover or the primary when the
-boat is international.
+one is the secondary. It's either the failover or the primary when the boat is
+international.
 
 The failover is set up to:
 
@@ -91,9 +92,9 @@ The failover is set up to:
 
 Running Maritime Global Priority full-time is expensive. Roam is a fraction of
 that for US coverage. With both, the maritime cost only applies when it's
-actually needed. For a boat that spends 80% of its time in US waters and takes
-the occasional international trip, that lowers the yearly connectivity cost by
-a lot.
+actually needed. Take a boat that spends 80% of its time in US waters, with the
+occasional international trip. For that boat the setup lowers the yearly
+connectivity cost by a lot.
 
 ### Mounting
 
@@ -105,16 +106,16 @@ Putting two dishes on one boat took some planning. Each dish needs:
 - protection from direct wave impact and salt spray
 
 For hardware we used marine-grade stainless steel brackets with vibration
-dampening, ran the cables through weatherproof penetrations, and made sure the
-dishes can be reached for maintenance without a scaffold or lift. Both dishes
-are on the upper deck/flybridge area, on custom brackets made for each boat's
+dampening. The cables run through weatherproof penetrations. The dishes can be
+reached for maintenance without a scaffold or lift. Both dishes are on the
+upper deck/flybridge area, on custom brackets made for each boat's
 superstructure.
 
 ## UniFi network
 
 Both boats run on Ubiquiti UniFi. We went with it because it has the
-enterprise features we needed, it's all managed from one place, and it's good
-value.
+enterprise features we needed and it's all managed from one place. It's also
+good value.
 
 ### Dream Machine Pro
 
@@ -133,10 +134,10 @@ in check.
 ### Redundant power
 
 On a boat the network might be the only link to emergency services or weather
-updates, so it has a UniFi RPS. That gives automatic failover if primary power
-fails, battery backup for a graceful shutdown, and alerts for power problems.
-It also covers generator switchovers. It matters most at anchor or in a
-marina, where shore power can be unstable.
+updates. So it has a UniFi RPS. That gives automatic failover if primary power
+fails, and battery backup for a graceful shutdown. It also sends alerts for
+power problems. It covers generator switchovers too. It matters most at anchor
+or in a marina, where shore power can be unstable.
 
 ### Access points
 
@@ -144,18 +145,18 @@ WiFi is UniFi U6/U7 series access points. Inside, they're in the salon and
 main living areas, the staterooms, the galley and crew quarters, and the
 engine room. Outside, they're on the flybridge, the aft deck and the bow.
 
-We did site surveys to place them. The things that drove placement were steel
-bulkheads that block RF, high-traffic areas that need capacity, keeping guest
-and crew coverage separate, and the outdoor areas where guests spend time.
+We did site surveys to place them. Steel bulkheads block RF, and high-traffic
+areas need capacity. Guest and crew coverage had to stay separate. The outdoor
+areas where guests spend time needed coverage too.
 
-Each boat has 6-8 access points depending on the layout, all powered over PoE
-from the central switches.
+Each boat has 6-8 access points depending on the layout. They're all powered
+over PoE from the central switches.
 
 ### PoE switches
 
 UniFi PoE switches carry power and data around the boat. They're 24-port and
-16-port models depending on the location, with PoE+ for higher-power devices,
-VLAN support, and SFP uplinks for the backbone. They're installed at
+16-port models depending on the location. They have PoE+ for higher-power
+devices, VLAN support, and SFP uplinks for the backbone. They're installed at
 distribution points on each deck to keep the cable runs short.
 
 ## VLANs
@@ -181,8 +182,8 @@ Firewall rules control the traffic between them:
 - Guest has no inter-VLAN access
 - IoT devices can't start outbound internet connections
 
-So guest devices can't get to the AV systems directly, IoT devices are kept
-off the internet, a compromised device can't move between networks, and
+So guest devices can't get to the AV systems directly. IoT devices are kept
+off the internet. A compromised device can't move between networks, and
 management access is locked down.
 
 ## Control4
@@ -192,11 +193,11 @@ controls.
 
 ### Controllers
 
-Each boat has EA-series controllers, with an EA-5 as the primary controller
-(on the larger boat) and EA-3s as secondary/zone controllers. There's
-redundancy for the critical functions, and processing is local, so it keeps
-working when there's no internet. The controllers talk to all the endpoints on
-the IoT VLAN, so guest traffic doesn't get in the way.
+Each boat has EA-series controllers. An EA-5 is the primary controller (on the
+larger boat) and EA-3s are secondary/zone controllers. There's redundancy for
+the critical functions. Processing is local, so it keeps working when there's
+no internet. The controllers talk to all the endpoints on the IoT VLAN, so
+guest traffic doesn't get in the way.
 
 ### Audio
 
@@ -204,21 +205,22 @@ The zones are the salon, the master stateroom, the guest staterooms (each one
 is its own zone), the galley, the flybridge, the aft deck and the crew
 quarters.
 
-For equipment there's a Control4 audio matrix for distribution, Triad
-marine-rated speakers in the exterior zones, high-quality interior speakers in
-the living spaces, and subwoofers in the main entertainment areas.
+For equipment there's a Control4 audio matrix for distribution. Triad
+marine-rated speakers cover the exterior zones. There are high-quality
+interior speakers in the living spaces, and subwoofers in the main
+entertainment areas.
 
 The sources are streaming services (Spotify, Apple Music and so on), a local
 media server, satellite radio and TV audio.
 
-Each zone can play its own source, or zones can be grouped to play the same
+Each zone can play its own source. Or zones can be grouped to play the same
 thing through the whole boat. The exterior zones have a volume limit so they
 don't bother the rest of the marina.
 
 ### Video
 
-Video is distributed over an HDBaseT matrix and it's 4K capable throughout,
-with multiple source inputs (streaming boxes, cable, local media). There are
+Video is distributed over an HDBaseT matrix. It's 4K capable throughout, with
+multiple source inputs (streaming boxes, cable, local media). There are
 displays in every cabin and social area, and an exterior-rated TV on the
 flybridge. The sources are Apple TV 4K units, satellite TV receivers, a local
 Plex server and the security camera feeds.
@@ -226,71 +228,73 @@ Plex server and the security camera feeds.
 ### Lighting and shades
 
 Lighting is scene-based (movie mode, entertaining and so on) with dimming
-throughout. It's tied into time-of-day automation, and there's pathway
-lighting for safety and exterior accent lighting.
+throughout. It's tied into time-of-day automation. There's pathway lighting
+for safety and exterior accent lighting.
 
 The motorized shades and blinds are on Control4 too. They're automated by sun
-position and tied into scenes (they close for movie mode), and they can be
-controlled individually or in groups. There's a manual override.
+position and tied into scenes, so they close for movie mode. They can be
+controlled one at a time or in groups. There's a manual override.
 
 ### Controls
 
-Guests and crew use in-wall touch panels at key locations, the Control4 app on
-their own devices, voice control (when there's connectivity), and physical
-keypads for the common functions.
+Guests and crew use in-wall touch panels at key locations and the Control4 app
+on their own devices. There's also voice control (when there's connectivity)
+and physical keypads for the common functions.
 
 ## What's different on a boat
 
 ### Corrosion
 
-Salt air corrodes electronics fast. For equipment we used marine-rated
-products where they exist, conformal coating on exposed circuit boards,
-stainless steel hardware only, and proper drainage for any water that gets in.
-For the install itself it was sealed cable penetrations, drip loops on every
-cable run, Gore-Tex vent plugs for pressure equalization, and a regular
+Salt air corrodes electronics fast. We used marine-rated products where they
+exist, and conformal coating on exposed circuit boards. All the hardware is
+stainless steel, and there's proper drainage for any water that gets in. The
+install has sealed cable penetrations and drip loops on every cable run. It
+also has Gore-Tex vent plugs for pressure equalization, and a regular
 inspection and maintenance schedule.
 
 ### Enclosures
 
 Not all networking equipment comes in a marine version. For that we used NEMA
-4X enclosures at distribution points, climate-controlled equipment rooms,
-desiccant packs in sealed enclosures, and positive pressure ventilation where
-possible. The UDM-Pro and core switches are in climate-controlled spaces, but
-the distribution equipment around the boat needs its own protection.
+4X enclosures at distribution points and climate-controlled equipment rooms.
+Sealed enclosures get desiccant packs, and there's positive pressure
+ventilation where possible. The UDM-Pro and core switches are in
+climate-controlled spaces. But the distribution equipment around the boat
+needs its own protection.
 
 ### Water
 
 Even interior spaces can get moisture. We used IP-rated equipment where it's
-exposed, sealed cable glands at every penetration, sloped mounting so water
-doesn't pool, and inspection ports for periodic checks. For anything outside
-(access points, speakers, cameras) the mounting orientation and drainage
-matter a lot.
+exposed, and sealed cable glands at every penetration. Mounts are sloped so
+water doesn't pool, and there are inspection ports for periodic checks. For
+anything outside (access points, speakers, cameras) the mounting orientation
+and drainage matter a lot.
 
 ### Vibration and movement
 
-A boat is always moving, and that puts stress on cable connections, equipment
+A boat is always moving. That puts stress on cable connections, equipment
 mounts, antenna alignment and rack-mounted equipment. So there's strain relief
-everywhere, mounts that are secure but vibration-dampened, gimbal mounts for
-Starlink, and proper rail systems in the racks. Cable runs have service loops
-to allow for movement.
+everywhere, and the mounts are secure but vibration-dampened. Starlink is on
+gimbal mounts, and the racks have proper rail systems. Cable runs have service
+loops to allow for movement.
 
 ### Power
 
-Marine power is hard on equipment. The problems are voltage fluctuations
-during generator switchover, inverter power (modified vs pure sine wave),
-shore power that varies from marina to marina, and lightning and surges. We
-used UPS/battery backup for critical equipment, surge protection at key
-distribution points, power conditioning where it was needed, and proper
-grounding, which is hard to do on a boat.
+Marine power is hard on equipment. Voltage fluctuates during generator
+switchover. Inverter power can be modified or pure sine wave. Shore power
+varies from marina to marina, and there's lightning and surges. We used
+UPS/battery backup for critical equipment and surge protection at key
+distribution points. There's power conditioning where it was needed. We also
+did proper grounding, which is hard to do on a boat.
 
 ## Cabling
 
 ### Pathways
 
 On the retrofit (the OA 32E) we worked with the existing pathways. We traced
-the factory conduit runs, found the cable chases we could get to, worked from
-the naval architect's drawings, and kept new penetrations to a minimum. On the
-Princess Y72 the pathways were planned during commissioning with the shipyard.
+the factory conduit runs and found the cable chases we could get to. We worked
+from the naval architect's drawings and kept new penetrations to a minimum. On
+the Princess Y72 the pathways were planned during commissioning with the
+shipyard.
 
 ### Cable types
 
@@ -304,35 +308,36 @@ Princess Y72 the pathways were planned during commissioning with the shipyard.
 ### Penetrations
 
 Every hole through a bulkhead is a place it can leak. So keep them to a
-minimum, use proper marine-grade cable glands, seal them with marine sealant,
-document every one, and test for water intrusion after the install.
+minimum and use proper marine-grade cable glands. Seal them with marine
+sealant and document every one. Test for water intrusion after the install.
 
 ### Labels and documentation
 
 Every cable is labeled at both ends. There's a cable schedule with run lengths
-and purposes, a network diagram posted in the equipment room, and as-built
-drawings. Whoever has to troubleshoot it later is going to need all of that.
+and purposes. There's a network diagram posted in the equipment room, and
+as-built drawings. Whoever has to troubleshoot it later is going to need all
+of that.
 
 ## Getting Control4 and UniFi to work together
 
 ### mDNS
 
 Control4 devices use mDNS for discovery. On the UDM-Pro the mDNS reflector is
-enabled and set to cross VLAN boundaries selectively, so the Control4 app can
-be discovered from the guest VLAN while unnecessary mDNS traffic is blocked.
+on and set to cross VLAN boundaries selectively. So the Control4 app can be
+discovered from the guest VLAN, and unnecessary mDNS traffic is blocked.
 Without that, Control4 apps on guest devices can't find the controllers.
 
 ### IGMP snooping
 
 Multicast matters for audio streaming between zones, video distribution and
-Control4 device communication. IGMP snooping is enabled on all VLANs, the
-UDM-Pro is the IGMP querier, the group membership timeouts are set, and
-multicast routing between VLANs was tested.
+Control4 device communication. IGMP snooping is on for all VLANs, and the
+UDM-Pro is the IGMP querier. The group membership timeouts are set. Multicast
+routing between VLANs was tested.
 
 ### Static IPs
 
-All the Control4 devices (controllers, touch panels, audio endpoints and
-network-connected sources) get static IPs through DHCP reservations. That
+All the Control4 devices get static IPs through DHCP reservations. That's
+controllers, touch panels, audio endpoints and network-connected sources. It
 keeps the addressing consistent and makes firewall rules and troubleshooting
 easier.
 
@@ -361,58 +366,58 @@ general data is best effort. That keeps guest downloads from affecting the AV.
 
 The first mounting locations looked good but had partial sky obstructions from
 the radar and antenna masts. Use the Starlink app's obstruction checker before
-you finalize a location, and test with the boat at different orientations,
-because it swings at anchor. If there's going to be more than one Starlink,
-plan for enough separation. A dedicated mounting platform is worth considering
-to get clean sightlines.
+you finalize a location. Test with the boat at different orientations, because
+it swings at anchor. If there's going to be more than one Starlink, plan for
+enough separation. A dedicated mounting platform is worth considering to get
+clean sightlines.
 
 ### Guest VLAN
 
-The guest network was too restrictive at first, and some devices (phones
-controlling the AV) didn't work. Test every use case before you finalize the
-firewall rules, allow specific paths for the control apps, and write down
+The guest network was too restrictive at first. Some devices didn't work, like
+phones controlling the AV. Test every use case before you finalize the
+firewall rules, and allow specific paths for the control apps. Write down
 every inter-VLAN rule with the reason for it. Plan on guest devices needing
 some IoT access.
 
 ### Control4 and UniFi
 
-The default UniFi settings blocked mDNS between VLANs, which broke Control4
-app discovery completely. Set up the mDNS reflector early, write down what
-multicast traffic is required, test the Control4 app from every VLAN before
-commissioning, and have the Control4 programmer test from the guest network.
+The default UniFi settings blocked mDNS between VLANs. That broke Control4 app
+discovery completely. Set up the mDNS reflector early and write down what
+multicast traffic is required. Test the Control4 app from every VLAN before
+commissioning. Have the Control4 programmer test from the guest network.
 
 ### Marine-rated gear
 
-Some equipment that was "marine-rated" still failed, because the corrosion
-protection wasn't good enough for tropical conditions. Look at how equipment
-has held up on actual boats and don't just go by the rating. Add your own
-protection (conformal coating), plan on replacing equipment on a cycle, and
-keep spare parts.
+Some equipment that was "marine-rated" still failed. The corrosion protection
+wasn't good enough for tropical conditions. Look at how equipment has held up
+on actual boats and don't just go by the rating. Add your own protection
+(conformal coating) and plan on replacing equipment on a cycle. Keep spare
+parts.
 
 ### Cable routing
 
 Something that looks reachable with the panels open can be impossible to get
 to once the boat is back in service. Document everything while the panels are
-open, install pull strings for future cables, take photos of every cable
+open, and install pull strings for future cables. Take photos of every cable
 pathway, and test every drop before closing up.
 
 ## If you're planning one of these
 
-1. Do a site survey first. Visit the boat more than once, test WiFi coverage
-   with temporary APs, map all the existing cable runs, and figure out where
-   equipment can and can't go.
-2. Plan for maintenance. All the equipment should be reachable, cable runs
-   should have service loops, everything should be documented, and the crew
-   should be trained on basic troubleshooting.
-3. Test everything before closing any panels, in more than one operating
-   scenario, with actual guest devices, and during sea trials if you can.
+1. Do a site survey first. Visit the boat more than once and test WiFi
+   coverage with temporary APs. Map all the existing cable runs. Figure out
+   where equipment can and can't go.
+2. Plan for maintenance. All the equipment should be reachable, and cable runs
+   should have service loops. Everything should be documented. The crew should
+   be trained on basic troubleshooting.
+3. Test everything before closing any panels. Test in more than one operating
+   scenario and with actual guest devices. Test during sea trials if you can.
 4. Get to know the crew, the captain and the owner's representative. You'll be
    working with them for ongoing support.
 
 ## How it turned out
 
 The two-Starlink setup has worked well. The owners get low-cost unlimited
-internet while cruising the US coast, and it fails over to global coverage
+internet while cruising the US coast. It fails over to global coverage
 automatically when they go further out.
 
 Things that might get added later:

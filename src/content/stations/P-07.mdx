@@ -4,35 +4,34 @@ title: Case study
 
 ## Digital signage in production
 
-A Rust playback client and a Node.js/TypeScript control server that drive up
-to 25 concurrent displays over WebSocket, with an automated multi-platform
-release pipeline in GitHub Actions. It runs in production on the Budget lobby
+A Rust playback client and a Node.js/TypeScript control server. They drive up
+to 25 concurrent displays over WebSocket. Releases for each platform build
+automatically in GitHub Actions. It runs in production on the Budget lobby
 displays.
 
 ## Why the player is in Rust
 
 If a signage screen crashes, nobody gets paged. It just shows a desktop, or
-nothing, in a customer lobby, and it could be days before somebody mentions
-it.
+nothing, in a customer lobby. It could be days before somebody mentions it.
 
-So I wrote the client in Rust. That process has to run for weeks unattended
-while driving video through mpv, and memory safety and predictable resource
-use matter a lot more there than development speed. The control server is
-where most of the changes happen, and that's Node and TypeScript.
+So I built the client in Rust. That process has to run for weeks unattended
+while it drives video through mpv. There, memory safety and predictable
+resource use matter a lot more than development speed. Most of the changes
+happen in the control server, and that's Node and TypeScript.
 
 ## Coordination
 
 WebSocket keeps the displays in sync with the server and lets me see the
-connection state. If a display drops off, it should show as dropped off and
-not sit there showing yesterday's content.
+connection state. If a display drops off, it should show as dropped off. It
+shouldn't sit there showing yesterday's content.
 
-Twenty-five displays is too many to check by hand, so it needed a real control
-plane and not a bunch of individually configured machines.
+Twenty-five displays is too many to check by hand. So it needed a real control
+plane and not a bunch of separately configured machines.
 
 ## Release pipeline
 
 Multi-platform builds run automatically in GitHub Actions. Pushing an update
-to two dozen displays by hand is the kind of thing that gets skipped, and then
-the displays end up on different versions.
+to two dozen displays by hand is the kind of thing that gets skipped. Then the
+displays end up on different versions.
 
 Source is on [GitHub](https://github.com/0x000NULL).

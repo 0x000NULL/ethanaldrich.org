@@ -8,13 +8,13 @@ author: "Ethan Aldrich"
 tags: ["emulation", "rust", "playstation", "reverse-engineering"]
 ---
 
-[Fig](https://github.com/0x000NULL/fig) is a PlayStation emulator I wrote in
+[Fig](https://github.com/0x000NULL/fig) is a PlayStation emulator I built in
 Rust. It's No. 4 in
 [Fruit Basket](https://projects.ethanaldrich.net/fruit-basket/), which is 15
 console emulators and one launcher for Windows, macOS and Linux. None of them
 need a BIOS file. For most consoles that part is pretty easy. On the
-PlayStation it's most of the work, because the BIOS there is also the
-operating system that every game calls into.
+PlayStation it's most of the work. The BIOS there is also the operating system
+that every game calls into.
 
 This is how Fig works without one.
 
@@ -24,17 +24,17 @@ This is how Fig works without one.
 
 The PlayStation has a 512 KB ROM at `BFC00000h` and it does two things.
 
-The first is booting. The shell reads the disc's ISO 9660 filesystem, finds
-`SYSTEM.CNF`, loads the PS-X EXE that it names into RAM, and jumps to it with
-the registers set up the way the kernel's `Exec` function sets them.
+The first is booting. The shell reads the disc's ISO 9660 filesystem and finds
+`SYSTEM.CNF`. It loads the PS-X EXE that file names into RAM. Then it jumps to
+it with the registers set up the way the kernel's `Exec` function sets them.
 
 The second goes on the whole time the game is running. The ROM has a kernel in
 it, and games call it all the time through three function tables (the A, B and
 C tables). That's file I/O, the memory card driver, events, threads, the heap,
-string functions, `printf`, and the exception handling that every interrupt
-goes through. The kernel also keeps its state in RAM at fixed places (control
-blocks for threads, events, open files and devices, and the exception chains),
-and games read and write those structures directly.
+string functions and `printf`. It's also the exception handling that every
+interrupt goes through. The kernel keeps its state in RAM at fixed places.
+That's control blocks for threads, events, open files and devices, and the
+exception chains. Games read and write those structures directly.
 
 So "no BIOS" means two things. Fig has to boot the disc without the shell. It
 also needs a kernel that acts enough like Sony's that games can't tell the
@@ -44,13 +44,13 @@ difference, with none of Sony's code in it.
 
 ## What it's written from
 
-I set the rules before writing anything, and they're in the repo in
-`docs/SOURCES.md`. Fig is written from documentation and test programs
-only. That's nocash's PlayStation specifications (the psx-spx edition), the
-MIPS R3000 manuals, the ECMA standards for CD sectors and ISO 9660, and
+I set the rules first, and they're in the repo in `docs/SOURCES.md`. Fig is
+written from documentation and test programs only. That's nocash's
+PlayStation specifications (the psx-spx edition) and the MIPS R3000 manuals.
+It's also the ECMA standards for CD sectors and ISO 9660, and
 hardware-recorded results from public test programs. The source of the
-existing PlayStation emulators is off-limits, and so are their commit diffs
-and any issue threads that quote code. If a search result lands inside one of
+existing PlayStation emulators is off-limits. So are their commit diffs and
+any issue threads that quote code. If a search result lands inside one of
 those repos, the file isn't opened.
 
 No Sony BIOS is used anywhere. No frontend or test ever asks you for a BIOS
@@ -68,28 +68,28 @@ Direct boot is the easier half. Fig does what the shell would do:
 3. Load the EXE's code at its destination and zero its BSS.
 4. Set PC, GP, SP and FP the way `Exec` does, with r4 = 1 and r5 = 0, and jump.
 
-A bare EXE, which is how test programs come, boots the same way. That meant I
-could test the kernel long before any game ran.
+A bare EXE, which is how test programs come, boots the same way. So I could
+test the kernel long before any game ran.
 
 ──────────────────────────────────────────────────────────
 
 ## The kernel
 
 The kernel is the harder half. Fig has its own 512 KB window at `BFC00000h`,
-and everything in it is Fig's. It has the header fields that psx-spx lists (so
-code that looks at them reads sane values, including a version string that
-says "Fig HLE kernel"), the kernel's character-set glyphs, and a set of
-trampolines.
+and everything in it is Fig's. It has the header fields that psx-spx lists.
+Code that looks at them reads sane values, including a version string that
+says "Fig HLE kernel". It also has the kernel's character-set glyphs and a set
+of trampolines.
 
 A trampoline is one instruction. Fig uses primary opcode `3Fh`, which doesn't
 exist on the R3000A, as a trap that carries a 20-bit function code. The CPU
 only honours it when it's executing inside the BIOS window. When a game calls
-a kernel function, it fetches that trap word and Fig runs the function
+a kernel function, it fetches that trap word. Then Fig runs the function
 natively in Rust. A game can't trigger it from its own code.
 
 The main thing I had to decide was where to put the kernel data that the guest
 can see. I could have intercepted every call and kept all the state on the
-Rust side. What Fig does is lay out the structures where psx-spx says the real
+Rust side. Fig doesn't. It lays out the structures where psx-spx says the real
 kernel keeps them, or where the kernel's own pointers lead:
 
 - the A, B and C vectors at `A0h`, `B0h` and `C0h`, and the exception vector
@@ -102,16 +102,16 @@ kernel keeps them, or where the kernel's own pointers lead:
 - the four exception priority chains, with the default handlers as chain
   elements whose function pointers are trampolines
 
-Exceptions save the registers into the current thread's control block and walk
-the chains like the real kernel does. When the kernel has to call back into
-game code, like a chain element or an event callback, the game function is
-entered with its return address set to a return trampoline. The kernel's
-unfinished work waits on a stack of tasks until it comes back.
+Exceptions save the registers into the current thread's control block. Then
+they walk the chains like the real kernel does. Sometimes the kernel has to
+call back into game code, like a chain element or an event callback. Then the
+game function is entered with its return address set to a return trampoline.
+The kernel's unfinished work waits on a stack of tasks until it comes back.
 
 The kernel's Japanese character sets are covered too. The kernel hands out
 glyphs from a ROM font through `Krom2RawAdd`. Fig's glyphs come from k14, the
-public-domain JIS X 0208 font in X.Org's font-misc-misc, built into the same
-layout and code ranges. Sony's font is never used.
+public-domain JIS X 0208 font in X.Org's font-misc-misc. They're built into
+the same layout and code ranges. Sony's font is never used.
 
 ──────────────────────────────────────────────────────────
 
@@ -122,8 +122,8 @@ games that reach into the kernel and change it.
 
 Several well-known games patch the kernel. They use the B-table calls that
 return the addresses of the B and C tables. psx-spx documents the known patch
-sequences. They find the exception handler through the C table, some of them
-check its code first, and then they copy new code over parts of it.
+sequences. They find the exception handler through the C table, and some of
+them check its code first. Then they copy new code over parts of it.
 
 Fig's exception handling is native, so there's no handler body in RAM to
 patch. Before I dealt with that, Final Fantasy VII ran its early memory-card
@@ -131,11 +131,11 @@ interrupt patch when its title screen came up. It decoded an address out of
 code that wasn't there and stored through garbage.
 
 The fix was a decoy. The C table's exception handler entry points at a block
-of kernel RAM. The first words of that block jump to the real handler, and the
+of kernel RAM. The first words of that block jump to the real handler. The
 rest of it has exactly what the patches look for. That's the six words Metal
-Gear Solid compares before it copies, and the instruction pair Final Fantasy
-VII decodes to find the card interrupt handler, which points at a second
-decoy. The patches land there and never run.
+Gear Solid compares before it copies. It's also the instruction pair Final
+Fantasy VII decodes to find the card interrupt handler, which points at a
+second decoy. The patches land there and never run.
 
 Metal Gear Solid also patches the kernel's configuration in place. It finds it
 by decoding the first two instructions of the `GetConf` function. So `GetConf`
@@ -145,7 +145,7 @@ psx-spx describes.
 
 None of these are per-game hacks. Nothing in the core compares a serial
 number, a title or a game's code bytes. Everything a game needed is a general
-rule, and it's written down in `docs/COMPAT.md` with the game it came from.
+rule. It's written down in `docs/COMPAT.md` with the game it came from.
 
 ──────────────────────────────────────────────────────────
 
@@ -160,7 +160,7 @@ of them:
   returns 0. When Fig returned the byte count, Spyro wrote past its one-block
   file and sat on "CREATING SAVE FILE..." forever.
 - Reads that aren't a multiple of a sector. Castlevania: Symphony of the Night
-  reads a length that isn't a multiple of 80h when it lists its saves, so Fig
+  reads a length that isn't a multiple of 80h when it lists its saves. So Fig
   only moves the bytes that were asked for.
 
 Both are recorded as choices that haven't been verified on hardware. If a test
@@ -178,11 +178,10 @@ state, and the bytes stored.
 
 The second is test programs with results recorded on hardware. JaCzekanski's
 ps1-tests come with logs recorded on a real console. Several of them, like
-cpu/cop and cpu/code-in-io, print exactly their hardware logs when they run on
-Fig's kernel, and that exercises exception chains, thread control blocks and
-`printf` along the way. One test reads the first opcode of Sony's BIOS, which
-Fig's window never has. Those lines are counted and marked not applicable.
-They aren't faked.
+cpu/cop and cpu/code-in-io, print exactly their hardware logs on Fig's kernel.
+That exercises exception chains, thread control blocks and `printf` along the
+way. One test reads the first opcode of Sony's BIOS, which Fig's window never
+has. Those lines are counted and marked not applicable. They aren't faked.
 
 The third is Fig's own test programs. I built EXEs against PSn00bSDK that
 check the kernel from inside the guest, and 80 of 80 self-checks pass.

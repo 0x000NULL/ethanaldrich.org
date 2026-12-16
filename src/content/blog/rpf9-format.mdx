@@ -15,9 +15,9 @@ The format is called RPF9. I took it apart and built
 [vicerpf](https://github.com/0x000NULL/vicerpf), which is an OpenIV-style tool
 that reads and writes it.
 
-This is how an archive is laid out, how the table of contents is hidden, and
-what went wrong when I started writing archives back. The full spec, field by
-field, is in the repo at
+This is how an archive is laid out and how the table of contents is hidden.
+It's also what went wrong when I started writing archives back. The full spec,
+field by field, is in the repo at
 [docs/FORMAT.md](https://github.com/0x000NULL/vicerpf/blob/main/docs/FORMAT.md),
 and the project page is at
 [projects.ethanaldrich.net/vicerpf](https://projects.ethanaldrich.net/vicerpf/).
@@ -27,10 +27,10 @@ and the project page is at
 ## Setup
 
 I had two sources. One was static analysis of the game's exe. The other was
-one instrumented run of the game under VIctory, which dumped the decrypted
+one instrumented run of the game under VIctory. That run dumped the decrypted
 table-of-contents buffers exactly the way the game parses them. I treated the
 dump as the truth and used the exe to explain it. Wherever I could, I counted
-things over the whole package and not just a sample, so a lot of the numbers
+things over the whole package and not just a sample. So a lot of the numbers
 below are exact counts.
 
 There's no key material in the repo. vicerpf finds the keys and cipher tables
@@ -42,15 +42,15 @@ there are no fixed addresses. Nothing from the game comes with the tool.
 ## The header
 
 An archive starts with a 64-byte header that isn't encrypted. The magic is
-`9FPR` (RPF9 backwards). After that are the sizes the loader needs to read the
-table of contents up front, an archive id, the number of columns and entries,
-the width of an index (1, 2 or 4 bytes), and one byte that says how the table
-of contents is encrypted.
+`9FPR` (RPF9 backwards). After that come the sizes the loader needs to read
+the table of contents up front, and an archive id. Then the number of columns
+and entries, and the width of an index (1, 2 or 4 bytes). The last part is one
+byte that says how the table of contents is encrypted.
 
 The game never reads two of the fields. One is the length of an encrypted
 block after the last entry. The other is a class that follows from the set of
-entry types in the archive, but it's not a hash of anything I could find.
-vicerpf keeps the second one as it was and writes the first one as zero.
+entry types in the archive. It's not a hash of anything I could find. vicerpf
+keeps the second one as it was and writes the first one as zero.
 
 ──────────────────────────────────────────────────────────
 
@@ -68,10 +68,10 @@ like a small column database:
        trailer: more columns, laid out the same way
 ```
 
-Each column is named by a 64-bit hash, and each entry only stores an index
-into that column's values. Equal values are shared. So a million entries with
-the same flags take one value plus a million small indices. To find a value
-it's `base + offset + stride * index`.
+Each column is named by a 64-bit hash. Each entry only stores an index into
+that column's values. Equal values are shared. So a million entries with the
+same flags take one value plus a million small indices. To find a value it's
+`base + offset + stride * index`.
 
 The main columns:
 
@@ -85,39 +85,39 @@ The main columns:
 - Chunks is a pointer to the entry's chunk table.
 
 I don't understand every column. One of the trailer columns has a 64-bit value
-on every entry that looks like a digest of the contents, and I haven't figured
-out what function it is. It isn't any of the common hashes or checksums I
-tried. The game never reads that column either, so it doesn't block anything.
+on every entry that looks like a digest of the contents. I haven't figured out
+what function it is. It isn't any of the common hashes or checksums I tried.
+The game never reads that column either, so it doesn't block anything.
 
 ──────────────────────────────────────────────────────────
 
 ## Encryption and the signature
 
 The table of contents is encrypted with AES-256-CBC in two parts. The first
-part covers the chunk directory and most of the chunk data, and it uses a
-fixed key. One of those chunks has a per-archive key and IV in it, and those
-decrypt the rest of the table. The trailer is a second CBC stream with the
-same per-archive key, restarted from the IV.
+part covers the chunk directory and most of the chunk data. It uses a fixed
+key. One of those chunks has a per-archive key and IV in it, and those decrypt
+the rest of the table. The trailer is a second CBC stream with the same
+per-archive key, restarted from the IV.
 
 The AES in the exe isn't a textbook implementation. The keys are stored
 already expanded into tables, as round-key words plus large output tables.
 vicerpf reads those tables out of the exe at run time and runs the cipher from
 them. The unit tests build the same kind of tables from standard AES-256 with
-a made-up key and check the result against the `aes` crate, so the cipher code
-gets tested without any game data.
+a made-up key. Then they check the result against the `aes` crate. So the
+cipher code gets tested without any game data.
 
 Every archive is also signed. It's RSA-2048, PKCS#1 v1.5, over a SHA-256 of a
 SHA-256 of the table regions. It's a double hash because the verifier hashes a
 message that's already a digest. All 4,373 archives verify that way, and
 `vicerpf verify` checks it. It also means a rebuilt archive can never have a
-valid signature, because you'd need Rockstar's private key.
+valid signature. You'd need Rockstar's private key.
 
 ──────────────────────────────────────────────────────────
 
 ## Names
 
-The archives don't store any names. Each entry has its 64-bit name hash
-(resources and typed files also have a joaat), and the game only keeps
+The archives don't store any names. Each entry has its 64-bit name hash.
+Resources and typed files also have a joaat. The game only keeps
 hash-to-string tables at run time. Typed entries don't even store their
 extension. The type number picks it from a table in the exe (`rpf`, `zdr`,
 `ztd`, `zmt` and so on).
@@ -125,14 +125,14 @@ extension. The type number picks it from a table in the exe (`rpf`, `zdr`,
 So getting names for the files was its own project. `vicerpf names build`
 scans the exe, the loose files and the contents of every entry for strings
 that hash to an entry. Then it tries combinations of known names and their
-numbers. From the package alone that names 54.8% of the entries. If you add
+numbers. From the package alone that names 54.8% of the entries. You can add
 the public name list from
-[ViceViewerVI](https://github.com/rpfexplorer/ViceViewerVI), most of which
+[ViceViewerVI](https://github.com/rpfexplorer/ViceViewerVI). Most of that list
 comes from the
 [OpenVI-CE](https://github.com/OpenVI-CE-Team/GTA6-StringsDatabase) team's
-work, it gets to 95.5% with no joaat mismatches. The list is built from your
-own copy and never shipped. An entry without a name shows up as its
-16-hex-digit hash plus its type's extension.
+work. With it, the count gets to 95.5% with no joaat mismatches. The list is
+built from your own copy and never shipped. An entry without a name shows up
+as its 16-hex-digit hash plus its type's extension.
 
 ──────────────────────────────────────────────────────────
 
@@ -148,17 +148,17 @@ Each of the 1,255,039 entries uses one of four storage forms:
 | Raw deflate | 161 | one deflate stream |
 
 Chunks are either zlib-compressed or stored. A chunk table comes in three
-formats, and each one packs a chunk's stored size, padding, decoded size and
-codec into one 64-bit word in a different way. Some entries also have a file
-cipher. That's AES-256-CTR, and it encrypts the first part of the data, then a
+formats. Each one packs a chunk's stored size, padding, decoded size and codec
+into one 64-bit word in a different way. Some entries also have a file cipher.
+That's AES-256-CTR. It encrypts the first part of the data, then a
 fixed-length run out of every stride, then the tail. The bytes in between are
 left unencrypted.
 
 Resources have one more thing to them. A resource gets loaded into up to four
 memory blocks. There's a "virtual" part and a "physical" part (pixels,
-vertices), and each is split into a large aligned piece and a remainder. The
-game pours the chunks into those blocks in table order, so the chunk sizes
-have to fill each block exactly and a chunk can't cross into the next block.
+vertices). Each is split into a large aligned piece and a remainder. The game
+pours the chunks into those blocks in table order. So the chunk sizes have to
+fill each block exactly, and a chunk can't cross into the next block.
 
 ──────────────────────────────────────────────────────────
 
@@ -166,23 +166,24 @@ have to fill each block exactly and a chunk can't cross into the next block.
 
 Reading is only half of an OpenIV-style tool. The other half is writing a
 changed copy of an archive so a mod can replace a file. vicerpf never edits an
-original. It writes a new archive, rebuilds nested archives on the way out,
-and then reads the changed entries back to check them.
+original. It writes a new archive and rebuilds nested archives on the way out.
+Then it reads the changed entries back to check them.
 
 Here's how the writing works:
 
 - Entries that aren't touched keep their bytes, including the encryption.
 - New contents are stored unencrypted, in the same storage form as the entry
-  they replace, with chunks cut the same way the game's own archives cut them.
+  they replace. Their chunks are cut the same way the game's own archives cut
+  them.
 - The table of contents is written unencrypted. The exe only has the
   decrypting direction of the table-of-contents keys, so I can't re-encrypt
   the table. A table with no per-archive key chunk and a zero cipher byte gets
   read as it is.
-- The signature is kept but it doesn't match anymore, so the game only loads a
+- The signature is kept but it doesn't match anymore. So the game only loads a
   rebuilt archive with its signature check off. vicerpf's mod loader is a
-  VIctory mod. It turns that check off in memory before the game starts (for
-  every archive, while it's installed) and gives the game the rebuilt archives
-  in place of its own. The game files on disk are never changed.
+  VIctory mod. It turns that check off in memory before the game starts, for
+  every archive, while it's installed. Then it gives the game the rebuilt
+  archives in place of its own. The game files on disk are never changed.
 
 The first rebuilt archive the game loaded was on 2026-12-01. It changed one
 text file, the game's version string, and added `-vicerpf-mod` to the end.
@@ -191,24 +192,24 @@ That text didn't exist anywhere on disk except compressed inside the rebuilt
 archive.
 
 The next day two launches crashed. Both were on resources written by an older
-version of the writer, and the cause was the 16 zero lead bytes. Nothing in
-the chunk table mentions them, so the old writer stored resources without
-them. The game always adds 16 to a resource's position, so it read every
-resource 16 bytes too far in. The crash itself was a texture dictionary's
-pointer fix-up stopping on one of the dictionary's own fields. Since then,
-`verify` replays how the game fills a resource's memory blocks from its chunks
-and reports any resource the game couldn't place. A later launch that day ran
-for about 13 minutes on three rebuilt archives with 813,549 DirectStorage
-requests, and none of them failed.
+version of the writer. The cause was the 16 zero lead bytes. Nothing in the
+chunk table mentions them, so the old writer stored resources without them.
+The game always adds 16 to a resource's position. So it read every resource 16
+bytes too far in. The crash itself was a texture dictionary's pointer fix-up
+stopping on one of the dictionary's own fields. Since then, `verify` replays
+how the game fills a resource's memory blocks from its chunks. It reports any
+resource the game couldn't place. A later launch that day ran for about 13
+minutes on three rebuilt archives. It made 813,549 DirectStorage requests, and
+none of them failed.
 
 Some changes still get refused so they don't get written badly. A resource
-with a physical block (pixels, vertices) has to keep its length, because
-nothing in the file says where its virtual block ends. A file over 64 KiB
-can't go into a format-4 table. A replaced raw-deflate entry has to deflate
-smaller. An unknown table column would get refused too, but none of the 4,373
-archives has one. The array columns of 1,926 archives, including the map
-metadata, are carried across. `vicerpf mod check` shows every refusal before
-anything is written.
+with a physical block (pixels, vertices) has to keep its length. Nothing in
+the file says where its virtual block ends. A file over 64 KiB can't go into a
+format-4 table. A replaced raw-deflate entry has to deflate smaller. An
+unknown table column would get refused too, but none of the 4,373 archives
+has one. The array columns of 1,926 archives, including the map metadata, are
+carried across. `vicerpf mod check` shows every refusal before anything is
+written.
 
 ──────────────────────────────────────────────────────────
 
@@ -225,10 +226,10 @@ With reading and writing working, the rest is tools on top of that:
 - Convert formats: compiled game data to XML, text tables to JSON, texture
   dictionaries to PNG or DDS, and sounds to Ogg Opus (WAV for PCM sounds).
   Those all go both ways. You edit the converted file and `mod pack` turns it
-  back into the entry, and a file you didn't edit comes back byte for byte.
-  Models only convert one way, out to glTF for Blender.
+  back into the entry. A file you didn't edit comes back byte for byte. Models
+  only convert one way, out to glTF for Blender.
 - Mods are folders with a manifest. They get installed and merged in load
-  order, so two mods that change different strings in one text table both
+  order. So two mods that change different strings in one text table both
   work.
 
 ──────────────────────────────────────────────────────────
@@ -237,10 +238,10 @@ With reading and writing working, the rest is tools on top of that:
 
 An archive parser reads untrusted bytes, so I test it with bad input.
 `cargo test --workspace --exclude vicerpf-py` runs without game files. That
-includes 20,000 damaged tables that have to fail cleanly and not panic, and
-there's a cargo-fuzz target for the table parser. With a game directory set,
-the ignored tests repack 4,041 entries of every storage form and confirm that
-every chunk descriptor in the 22 archives re-encodes exactly.
+includes 20,000 damaged tables that have to fail cleanly and not panic.
+There's also a cargo-fuzz target for the table parser. With a game directory
+set, the ignored tests repack 4,041 entries of every storage form. They also
+confirm that every chunk descriptor in the 22 archives re-encodes exactly.
 
 ──────────────────────────────────────────────────────────
 
@@ -255,7 +256,7 @@ are at [github.com/0x000NULL/vicerpf](https://github.com/0x000NULL/vicerpf),
 and the releases are at
 [projects.ethanaldrich.net/vicerpf](https://projects.ethanaldrich.net/vicerpf/).
 It's tested on one build, Xbox Series 1.0.2.1 under VIctory. Nothing in it
-depends on fixed addresses (keys, tables and IVs are found by their shape), so
+depends on fixed addresses. Keys, tables and IVs are found by their shape. So
 later Xbox builds should open too. The PS5 build isn't supported.
 
 ──────────────────────────────────────────────────────────

@@ -6,12 +6,11 @@ title: Case study
 
 Malco Enterprises of Nevada runs Budget Rent A Car of Las Vegas. It has eight
 locations, 314 employees and roughly 5,600 rental transactions a day. I'm the
-Chief Technology Officer, and for security operations I'm the whole response
-team. There's no SOC to escalate to, so detection, triage, investigation and
-the write-up are all me.
+Chief Technology Officer. For security operations I'm the whole response team.
+There's no SOC to escalate to. Detection, triage, investigation and the
+write-up are all me.
 
-Because of that, I pick tools based on what one person can actually run and
-tune.
+So I pick tools based on what one person can actually run and tune.
 
 ## Detection and response
 
@@ -25,12 +24,12 @@ The detection stack runs in production at all eight sites:
 
 On the Windows and Azure side, Microsoft Defender and Microsoft Sentinel
 handle endpoint and cloud detection. Most of the ongoing work there is tuning.
-I'm trying to cut down false positives without losing the real alerts under
-them, because if there are more alerts than I can keep up with, they don't get
-read.
+I'm trying to cut down false positives without losing the real alerts. If
+there are more alerts than I can keep up with, they don't get read.
 
 When an endpoint is compromised or looks suspect, I do the forensic
-investigation myself: acquisition, analysis, root cause and a written finding.
+investigation myself. That's acquisition, analysis, root cause and a written
+finding.
 
 ## Compliance and the network
 
@@ -40,17 +39,16 @@ environment. Most decisions get measured against that.
 
 I also run the whole network: SD-WAN across the eight sites, Cisco IOS, VLAN
 segmentation, PoE, firewall policy, VPN infrastructure and intrusion
-monitoring. Active Directory and Group Policy for all 314 users are mine too,
-which means provisioning, access control, policy hardening, and recurring
-Active Directory and Microsoft 365 security audits.
+monitoring. Active Directory and Group Policy for all 314 users are mine too.
+That covers provisioning, access control and policy hardening. It also covers
+recurring Active Directory and Microsoft 365 security audits.
 
 Uptime has been 99.993% since 2023, on a $750K annual IT budget.
 
 ## Software
 
-Along with the security work, I architected the application stack the business
-runs on, and I still operate it. It replaced paper processes across the
-company:
+I also designed the application stack the business runs on, and I still run
+it. It replaced paper processes across the company:
 
 - digital check-in and check-out, at roughly 5,600 transactions per day
 - a claims management platform with vehicle lifecycle tracking
@@ -64,10 +62,10 @@ Maverik (C#/.NET) is an API wrapper over the mainframe rental platform's
 Bluezone HLLAPI interface. It improved operational efficiency on those
 workflows by 85%. The internal Python tier runs FastAPI services, Celery and
 Redis job queues monitored with Flower, and SQLAlchemy/Alembic migrations.
-Cloud infrastructure is managed as code in Terraform, with CI/CD across six
+Cloud infrastructure is managed as code in Terraform. CI/CD runs on six
 self-hosted GitHub Actions runners in two organizations.
 
-Most recently I built internal Model Context Protocol servers that put the
+Most recently I built internal Model Context Protocol servers. They put the
 rental, fleet-reporting and rate-management SQL Server databases behind a
-typed interface that agents can call. That way operational questions get
-answered without giving anyone direct database credentials.
+typed interface that agents can call. So people get answers to operational
+questions without anyone getting direct database credentials.

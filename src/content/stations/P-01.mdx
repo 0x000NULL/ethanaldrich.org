@@ -4,12 +4,12 @@ title: Case study
 
 ## Homelab
 
-A multi-node Proxmox VE cluster running dozens of self-hosted services, behind
-Nginx and reachable over Tailscale. It's been running since 2020.
+A multi-node Proxmox VE cluster running dozens of self-hosted services. It sits
+behind Nginx and I reach it over Tailscale. It's been running since 2020.
 
 The main thing I use it for is breaking things before they go to work. Almost
-everything I've put into production at work was broken here first, on hardware
-I own, where it only costs me an evening.
+everything I've put into production at work was broken here first. It's on
+hardware I own, so a mistake only costs me an evening.
 
 ## What it runs
 
@@ -23,17 +23,17 @@ I own, where it only costs me an evening.
 
 Three things went from here into production.
 
-The first is container and VM boundaries. Figuring out where LXC is enough and
-where you need a full VM is a lot cheaper on your own cluster than during a
-migration.
+The first is container and VM boundaries. Sometimes LXC is enough and
+sometimes you need a full VM. Working out which is a lot cheaper on your own
+cluster than during a migration.
 
 The second is reverse proxy and TLS termination. The Nginx patterns in front
 of the Budget application stack were worked out here first.
 
-The third is network segmentation. I run untrusted workloads next to things I
-care about on the same hardware, so I have to keep them apart. I do the same
+The third is network segmentation. I run untrusted workloads on the same
+hardware as things I care about, so I have to keep them apart. I do the same
 thing with the VLAN segmentation at work and on the yacht builds.
 
-It's also where I evaluate security tooling before it goes anywhere near a
+It's also where I try out security tooling before it goes anywhere near a
 cardholder data environment. Running a tool for a month tells me what it
-actually costs to operate, which a vendor comparison doesn't.
+actually costs to operate. A vendor comparison doesn't.

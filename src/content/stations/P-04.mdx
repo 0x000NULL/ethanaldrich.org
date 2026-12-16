@@ -8,9 +8,9 @@ This is the security monitoring that runs in production at Budget Rent A Car
 of Las Vegas. That's eight sites, 314 employees and a live cardholder data
 environment under PCI DSS. I built it and I'm the only person who operates it.
 
-That drove the design more than anything else. If the stack generates more
-alerts than one person can triage, they just turn into a backlog that
-everybody learns to ignore.
+That drove the design more than anything else. Say the stack makes more alerts
+than one person can triage. Then they just turn into a backlog that everybody
+learns to ignore.
 
 ## What runs
 
@@ -24,36 +24,36 @@ everybody learns to ignore.
 
 Wazuh covers host intrusion detection and file integrity monitoring. Suricata
 does network intrusion detection. Zeek produces the protocol and connection
-metadata. Suricata tells me something matched, and Zeek tells me what the
-session did before and after.
+metadata. Suricata tells me something matched. Zeek tells me what the session
+did before and after.
 
 Graylog and Elasticsearch give me one place to search all of it. Grafana is
 what I look at first.
 
 ## Tuning
 
-Deploying it was the short part. Most of the work is tuning, which means
+Deploying it was the short part. Most of the work is tuning. That means
 cutting false positives without losing the real alerts under them.
 
 Every noisy rule can go wrong two ways. If I leave it, the console gets
 unreadable and I miss the next real alert. If I suppress it too broadly, I've
-made a blind spot that I won't notice until it matters. Most of running this
-stack is going through that rule by rule, with the business context of a
-rental operation in mind.
+made a blind spot. I won't notice it until it matters. So most of running this
+stack is going through that rule by rule. I keep the business context of a
+rental operation in mind while I do it.
 
 ## Alongside it
 
 On the Windows and Azure side, Microsoft Defender and Microsoft Sentinel
-handle endpoint and cloud detection, and I do the same triage and tuning
-there.
+handle endpoint and cloud detection. I do the same triage and tuning there.
 
-When something gets through, the investigation is mine too: acquisition from
-the affected endpoint, analysis, root cause and a written finding.
+When something gets through, the investigation is mine too. That's acquisition
+from the affected endpoint, analysis, root cause and a written finding.
 
 ## Scope
 
 This is enterprise detection and response at small-to-mid scale, run by one
 person. It isn't a staffed SOC. I haven't worked in a federal accreditation
-context, so no ACAS, no STIGs or SRGs, and no artifacts produced for an
+context. So there's no ACAS, no STIGs or SRGs, and no artifacts produced for an
 authorization decision. What I have done is build a detection pipeline from
-nothing, tune it so it stays usable, and be the person who picks up the alert.
+nothing and tune it so it stays usable. I'm also the person who picks up the
+alert.

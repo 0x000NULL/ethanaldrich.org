@@ -1,6 +1,7 @@
 ---
 id: "gta6-save-format"
 date: "12-15-2026"
+updatedAt: "12-15-2026"
 title: "Reverse-engineering GTA VI's save files"
 description: "How GTA VI's story saves work: the header and checksums, the AES and LZ4 layers, the tag at the end, the 82 JSON blocks, and how to write one back."
 author: "Ethan Aldrich"
@@ -8,15 +9,15 @@ tags: ["reverse-engineering", "file-formats", "gta-vi"]
 ---
 
 I made a [save editor](https://projects.ethanaldrich.net/gta6-save-editor/) for
-GTA VI that runs in the browser. You open your save, change what you want, and
-download a new one that the game will load. To build it I had to figure out how
-the save files work, so I wrote down what I found.
+GTA VI that runs in the browser. You open your save and change what you want.
+Then you download a new one that the game will load. To build it I had to
+figure out how the save files work, so I wrote down what I found.
 
 The short version is in
 [FORMAT.txt](https://projects.ethanaldrich.net/gta6-save-editor/FORMAT.txt.html)
 and the code is on
 [GitHub](https://github.com/0x000NULL/gta6-save-editor). This post is the long
-version. I wrote one like it for the game's
+version. I did one like it for the game's
 [RPF9 archives](/blog/rpf9-format) a few days ago.
 
 ══════════════════════════════════════════════════════════
@@ -44,8 +45,8 @@ file `0`.
 
 There are three kinds of save folder. `SARC00NN` is a story slot. `Player` and
 `SettingsProfileSettings` are the other two. Those aren't encrypted or
-compressed (one is a table of 32-bit words and the other is plain JSON), so I'm
-not going to cover them.
+compressed, so I'm not going to cover them. One is a table of 32-bit words and
+the other is plain JSON.
 
 File `0` starts with a 0x170-byte header:
 
@@ -65,14 +66,14 @@ File `0` starts with a 0x170-byte header:
 
 ## Checksums
 
-When the game loads a save it checks things in this order: the version, length
-and two hashes in file `1`, then the header checksum in file `0`, then a
-32-byte tag at the end of the story data. I'll get to the tag further down.
+When the game loads a save it checks things in this order. First the version,
+length and two hashes in file `1`. Then the header checksum in file `0`. Then
+a 32-byte tag at the end of the story data. I'll get to the tag further down.
 
 The hashes are all Jenkins one-at-a-time. The header one uses the seed
 `0x4BF672ED`, and you zero out the checksum field before hashing. One thing to
-know if you write your own: the game sign-extends each byte. A normal version
-of the hash will match until the data has a byte above 0x7F in it, and then it
+know if you make your own: the game sign-extends each byte. A normal version
+of the hash will match until the data has a byte above 0x7F in it. Then it
 won't.
 
 ──────────────────────────────────────────────────────────
@@ -88,13 +89,13 @@ loaded my save. So the editor sets the time when you download.
 The load menu also reads from the header. Everything it shows comes from one
 32-bit value at +0x154. It doesn't use the label or the completion float that
 sit right next to it. Bits 31-25 are the overall completion and bits 24-18 are
-the story completion, both stored as `min(127, round(1.27 x percent))`. Bits
-15-8 are a number that picks which mission name and text to show. The game
-writes this value again every time it autosaves.
+the story completion. Both are stored as `min(127, round(1.27 x percent))`.
+Bits 15-8 are a number that picks which mission name and text to show. The
+game writes this value again every time it autosaves.
 
 I still haven't figured out the list that number points into. I only have it
 for 16 missions, and I got those by looking at autosaves the game made. If you
-skip to a mission I don't have, the editor keeps the old number, so the menu
+skip to a mission I don't have, the editor keeps the old number. So the menu
 shows the old mission name until the game autosaves again.
 
 ──────────────────────────────────────────────────────────
@@ -111,15 +112,15 @@ The story data has four layers. From the outside in:
    record for each block (name hash, flag, offset, size), then one big JSON
    text that the records point into.
 
-The JSON text ends with a NUL byte and then gets padded with more NULs to get
+The JSON text ends with a NUL byte. Then it gets padded with more NULs to get
 past the next multiple of 16. That's normally 1 to 16 NULs. If the text ends
 one byte short of a multiple it's 17, and three of the game's own saves do
 that. That case wasn't in my spec until 2026-12-07. You need it if you want the
 rebuilt save to be byte-for-byte the same.
 
-The AES is a white-box version. That means there's no key stored anywhere,
-it's built into lookup tables. I never got the key out, and it turns out I
-don't need it. Counter mode only runs the cipher one way, so the same tables
+The AES is a white-box version. That means there's no key stored anywhere.
+It's built into lookup tables. I never got the key out, and it turns out I
+don't need it. Counter mode only runs the cipher one way. So the same tables
 work for decrypting and encrypting.
 
 ──────────────────────────────────────────────────────────
@@ -127,9 +128,9 @@ work for decrypting and encrypting.
 ## The tag
 
 The last 32 bytes of the story data are a tag that covers everything before
-it. It's SHA-256, but it starts from a fixed state (like 64 bytes were already
-hashed), and then the result goes through another white-box step. The game
-checks it when it loads the save, so I had to be able to make it.
+it. It's SHA-256, but it starts from a fixed state, like 64 bytes were already
+hashed. Then the result goes through another white-box step. The game checks
+it when it loads the save, so I had to be able to make it.
 
 I couldn't find a way to treat it like a normal HMAC or signature. The only
 thing that makes this tag is the game's own code, so that's what the editor
@@ -158,16 +159,17 @@ what a finished mission looks like:
 ```
 
 The game writes this JSON with a reflection system. When the game starts, it
-registers every struct that can be in a save, with the name hash, type and
-offset of each member. So if the game is running, the whole schema is sitting
-in memory, even for lists that are empty in the save you have.
+registers every struct that can be in a save. It records the name hash, type
+and offset of each member. So if the game is running, the whole schema is
+sitting in memory. That's true even for lists that are empty in the save you
+have.
 
-I read it out of the running game's memory. You don't need a debugger for it,
-all you need is to be able to read the process's memory. I found the parser's
+I read it out of the running game's memory. You don't need a debugger for it.
+All you need is to be able to read the process's memory. I found the parser's
 struct objects by their vtable and went through the members of each one. Then
-I matched the 82 blocks in a save to those structs using the member hashes,
-and all 82 matched exactly. This is what lets the editor add and remove items
-in a list, and fill in a new item with the same fields the game would.
+I matched the 82 blocks in a save to those structs using the member hashes.
+All 82 matched exactly. That's what lets the editor add and remove items in a
+list. It also lets it fill in a new item with the same fields the game would.
 
 How a value is written depends on its type. A hash string looks like
 `{"$data":"0x1234abcd"}`, a vector looks like `{"$x":..,"$y":..,"$z":..}`, and
@@ -176,9 +178,9 @@ byte-for-byte rebuilds.
 
 The names took more work. The keys are case-sensitive Jenkins hashes of the
 member names. I hashed every readable string in the game's memory and compared
-them to the hashes in the save, and that got me the names of all 82 blocks.
-Most field names aren't in memory because they get hashed when the game is
-compiled. I ran a dictionary search with one- and two-word names built from
+them to the hashes in the save. That got me the names of all 82 blocks. Most
+field names aren't in memory, because they get hashed when the game is
+compiled. So I ran a dictionary search with one- and two-word names built from
 words the game uses, and that found some more. The editor marks those as
 guesses. Everything else is still shown as a hash.
 
@@ -190,15 +192,15 @@ There are 82 blocks. 38 are written by the game's code and 44 by its scripts.
 Most of them are what they sound like (`Inventory_2`, `Garages`,
 `Collectibles_2`, `ScriptTextMessage`).
 
-`Stats_2` has every stat in it, plus three tables of names, so a stat reads
+`Stats_2` has every stat in it, plus three tables of names. So a stat reads
 like `ammo.group_rifle` for a character.
 
 `Vehicles` is the strange one. Each vehicle is an id, a version, a CRC-32 and a
 chunk of binary data, and the CRC is over that data. The data has ten chunks in
 it: the vehicle, body damage, where it's parked, the license plate, and so on.
-The body is stored as a list of part ids, and each id is the hash of a part
-name. A stock car had 140 parts. After it was modded it had 133, because 25
-were removed and 18 were added.
+The body is stored as a list of part ids. Each id is the hash of a part name.
+A stock car had 140 parts. After it was modded it had 133, because 25 were
+removed and 18 were added.
 
 ──────────────────────────────────────────────────────────
 
@@ -209,7 +211,7 @@ Here's what happened when I changed things and loaded the save in the game:
 - Money isn't a number in the header. It's an inventory item (hash
   `0x7c407083`) and the quantity is the amount. Jason has one and Lucia has
   one. The most the slot holds is $20,000. `Stats_2` has a copy of each amount
-  but it's behind the real one, and `ScriptBankLedger` is just the list of
+  but it's behind the real one. `ScriptBankLedger` is just the list of
   transactions. It doesn't set the amounts.
 - Item counts are capped when the save loads. I set pistol ammo to 250 and it
   came back as 100.
@@ -227,24 +229,24 @@ The first is copying the story blocks from a later save into an earlier one. I
 tried it on 2026-11-30 and the game just went back to the earlier point.
 
 The second is marking missions as complete. You add an entry like the one above
-to `ScriptGameCompletion` and add 0.99 to both completion numbers for each
-mission. This does work in a way. The pause menu shows the higher percentage,
-the game treats those missions as done, and it keeps them in the saves it makes
-after that. But the story doesn't move forward.
+to `ScriptGameCompletion`. Then you add 0.99 to both completion numbers for
+each mission. This does work in a way. The pause menu shows the higher
+percentage and the game treats those missions as done. It also keeps them in
+the saves it makes after that. But the story doesn't move forward.
 
-The way it actually works is the story is a graph with 13,339 steps that the
-game's scripts run, and a block called `ScriptFlow` keeps track of which steps
-are in progress and which are finished. A mission is just a step that's waiting
+Here's how it actually works. The story is a graph with 13,339 steps that the
+game's scripts run. A block called `ScriptFlow` keeps track of which steps are
+in progress and which are finished. A mission is just a step that's waiting
 for a result. When the result comes in, some steps end and other steps start.
-To move the story to a later point you have to write `ScriptFlow`,
-`ScriptGameCompletion`, `ContentTags`, `ScriptContentPersistent`, `Discovery`
-and four `Stats_2` rows at the same time, the same way the game does when you
-pass a mission.
+To move the story to a later point you have to write several blocks at the
+same time: `ScriptFlow`, `ScriptGameCompletion`, `ContentTags`,
+`ScriptContentPersistent`, `Discovery` and four `Stats_2` rows. That's the
+same thing the game does when you pass a mission.
 
 So the Missions tab in the editor runs the graph itself. It lists the story
 missions (there are 266 content nodes). When you skip to one, it runs the graph
-forward to that point, writes those blocks, and sets the header the way an
-autosave would.
+forward to that point and writes those blocks. Then it sets the header the way
+an autosave would.
 
 I tested skips to the start of chapters 2, 3, 4 and 5 and to the end of the
 story on 2026-12-03. All of them loaded. After loading the end, and chapters 2,
@@ -260,7 +262,7 @@ after a skip.
 
 ## Tests
 
-A bad save could cost someone their whole playthrough, so I run these before
+A bad save could cost someone their whole playthrough. So I run these before
 every release of the page:
 
 - Every save folder gets read and written back, and the result has to be

@@ -1,28 +1,29 @@
 ---
 id: "durian-neo-geo-bios"
 date: "12-15-2026"
+updatedAt: "12-15-2026"
 title: "A Neo Geo BIOS written from scratch"
 description: "How Durian, my Neo Geo emulator, runs games without a BIOS file. The system ROM is rebuilt from documentation and the zoom table is generated and checked by CRC."
 author: "Ethan Aldrich"
 tags: ["emulation", "rust", "neo-geo", "reverse-engineering"]
 ---
 
-[Durian](https://github.com/0x000NULL/durian) is a Neo Geo emulator I wrote in
+[Durian](https://github.com/0x000NULL/durian) is a Neo Geo emulator I built in
 Rust. It's No. 21 in
 [Fruit Basket](https://projects.ethanaldrich.net/fruit-basket/), which is 15
 console emulators and one launcher for Windows, macOS and Linux. None of them
 need a BIOS file.
 
-On the Neo Geo, "the BIOS" is actually four ROMs that aren't on the cartridge:
-the 68000 system ROM, the font for the fix layer, a Z80 sound program, and a
-lookup table for sprite shrinking. Durian doesn't have any of them, and I had
-to handle each one differently.
+On the Neo Geo, "the BIOS" is actually four ROMs that aren't on the cartridge.
+There's the 68000 system ROM, the font for the fix layer, a Z80 sound program,
+and a lookup table for sprite shrinking. Durian doesn't have any of them, and
+I had to handle each one differently.
 
 I'm mostly going to cover the system ROM, because that's the one a game talks
 to. I wrote about the same problem on the PlayStation, where
 [Fig](/blog/fig-no-bios) has to stand in for a whole kernel. The Neo Geo's
-system ROM is smaller, but the hard part is that the system ROM and the game
-call each other.
+system ROM is smaller. The hard part is that the system ROM and the game call
+each other.
 
 ══════════════════════════════════════════════════════════
 
@@ -32,14 +33,14 @@ It boots the machine. It sets up the hardware, checks the arcade board's backup
 RAM, reads the calendar and probes the memory card.
 
 Then it runs the game. A cartridge's header has an entry called USER, and the
-system ROM calls it with a command number: 0 to initialise the game's saved
-data, 1 for the game's own logo, 2 for the demo, and 3 for the title screen.
-When a command is done the game returns to the system ROM, and the system ROM
+system ROM calls it with a command number. 0 initialises the game's saved
+data, 1 is the game's own logo, 2 is the demo, and 3 is the title screen.
+When a command is done the game returns to the system ROM. Then the system ROM
 decides what's next.
 
 The game also calls the system ROM, through a jump table at fixed addresses.
-One call reads the controls once a frame, and others print text, read the
-calendar or use the memory card.
+One call reads the controls once a frame. Others print text, read the calendar
+or use the memory card.
 
 On the arcade board (the MVS) the system ROM also handles the coins. It counts
 them and calls the game to play its coin sound. When a start button is pressed
@@ -54,9 +55,9 @@ The rules are written down in
 [docs/SOURCES.md](https://github.com/0x000NULL/durian/blob/main/docs/SOURCES.md).
 Durian is written from documentation. The main reference is the
 [NeoGeo Development Wiki](https://wiki.neogeodev.org/). The rest is the
-YM2610's application manual and datasheets, the Motorola 68000 and Zilog Z80
-manuals, SNK's developer documents, and test programs with licences that allow
-it.
+YM2610's application manual and datasheets, and the Motorola 68000 and Zilog
+Z80 manuals. It also uses SNK's developer documents, and test programs with
+licences that allow it.
 
 What's off-limits is the source of the existing Neo Geo emulators, any other
 YM2610 emulator, and any BIOS dump or disassembly. That includes the
@@ -64,15 +65,15 @@ replacement and open-source BIOSes, so their code isn't read either. Durian
 never asks for, searches for or downloads a BIOS set.
 
 One rule got added part-way through. If a wiki page says its content comes
-from an off-limits source, that page is off-limits too, even though the rest
-of the wiki is allowed.
+from an off-limits source, that page is off-limits too. The rest of the wiki
+is still allowed.
 
 The record also has a list of exposures. The wiki's page on ADPCM codecs has a
-decoder on it that's labelled as copied from an emulator, and it got read
-before the label was noticed. Durian's decoder follows the published
-Dialogic/OKI algorithm, so it's different from that page wherever the page is
-different from the algorithm. Six lines of system ROM bytes on another page
-came up in a search of the mirror. They aren't used.
+decoder on it that's labelled as copied from an emulator. It got read before
+the label was noticed. Durian's decoder follows the published Dialogic/OKI
+algorithm. So wherever that page differs from the algorithm, Durian differs
+from the page. Six lines of system ROM bytes on another page came up in a
+search of the mirror. They aren't used.
 
 ──────────────────────────────────────────────────────────
 
@@ -96,12 +97,13 @@ Interrupt entries end in `RTE`. The call itself happens in Rust:
    memory card).
 2. Then the CPU executes the `NOP` and the `RTS` itself.
 
-The high-level code never touches the inside of the CPU. If it needs the game
-to go somewhere other than back to its caller, it writes the return address
-that the `RTS` is about to pop. For an `RTE` it writes the status word too.
+The high-level code never touches the inside of the CPU. Sometimes it needs
+the game to go somewhere other than back to its caller. Then it writes the
+return address that the `RTS` is about to pop. For an `RTE` it writes the
+status word too.
 
 That works out well, because Durian's 68000 is the one from Plum, the Genesis
-emulator in the same series. It's copied byte for byte and never edited, so
+emulator in the same series. It's copied byte for byte and never edited. So
 the BIOS can't be a special case inside the CPU.
 
 ──────────────────────────────────────────────────────────
@@ -109,20 +111,20 @@ the BIOS can't be a special case inside the CPU.
 ## Calling the game from inside a call
 
 It works the other way too. To call a game routine, the BIOS pushes a
-continuation, which is another trampoline further up the image, and then
-pushes the routine's address. The `RTS` goes into the game routine. When that
-routine returns it lands on the continuation, and the BIOS picks up the call
-it was in.
+continuation, which is another trampoline further up the image. Then it pushes
+the routine's address. The `RTS` goes into the game routine. When that routine
+returns it lands on the continuation, and the BIOS picks up the call it was
+in.
 
-Waiting uses real code too. When the BIOS has to wait for a frame, during the
-boot or between USER commands, it parks the CPU in an idle loop in the image.
-That's a `STOP` instruction and then a branch back to a trampoline. The
-vertical blank interrupt wakes it up.
+Waiting uses real code too. Sometimes the BIOS has to wait for a frame, during
+the boot or between USER commands. Then it parks the CPU in an idle loop in
+the image. That's a `STOP` instruction and then a branch back to a trampoline.
+The vertical blank interrupt wakes it up.
 
 The system ROM's own screens work the same way. A memory card message runs
-inside the game's call. The call returns into a waiting trampoline that steps
-the screen once a frame and pushes itself again until the screen is done. The
-game's interrupts keep running the whole time.
+inside the game's call. The call returns into a waiting trampoline. That
+trampoline steps the screen once a frame and pushes itself again until the
+screen is done. The game's interrupts keep running the whole time.
 
 ──────────────────────────────────────────────────────────
 
@@ -130,7 +132,7 @@ game's interrupts keep running the whole time.
 
 The boot follows the wiki's description without the self-tests. Interrupts are
 acknowledged and work RAM is cleared. On an MVS the backup RAM is checked for
-its signature, and if it's missing it gets initialised with the documented
+its signature. If it's missing, the backup RAM gets the documented starting
 values. Then the calendar is read, the memory card is probed, and the
 cartridge is selected.
 
@@ -145,9 +147,9 @@ After that the two systems are different:
 The AES doesn't have credits. No coins are counted and you don't need any to
 start.
 
-I left the logo out on purpose. When a game asks the system ROM to draw the
-NEO-GEO logo, Durian doesn't have a logo animation and goes straight to the
-demo.
+I left the logo out on purpose. Sometimes a game asks the system ROM to draw
+the NEO-GEO logo. Durian doesn't have a logo animation, so it goes straight to
+the demo.
 
 ──────────────────────────────────────────────────────────
 
@@ -156,20 +158,19 @@ demo.
 The fix-layer font is Durian's own 8x8 font, drawn for it.
 
 The Z80 sound program isn't emulated. The cartridge's own sound program runs
-from power-on, and the BIOS does the documented handshake from the 68000 side.
+from power-on. The BIOS does the documented handshake from the 68000 side.
 
 The zoom table is generated. The wiki documents the format, which is 256
 tables of 256 bytes. It doesn't give the rule that fills them in, so that had
-to be worked out. The one thing the wiki does publish that you can check a
-rule against is the CRC32 of the real chip's dump. So it's a hash of the data
+to be worked out. The wiki does publish one thing you can check a rule
+against. That's the CRC32 of the real chip's dump. So it's a hash of the data
 and not the data.
 
 I ran a small search over structured candidates for the rule. Each one was
 checked against the wiki's one worked example and against that CRC. Exactly
 one candidate reproduces it: line `s` is kept at shrink `z` when
 `reverse8(s ^ $88) <= z`. The tests pin both the example and the CRC. There's
-a hand-drawn diagram on the wiki that doesn't match the rule, and I didn't use
-it.
+a hand-drawn diagram on the wiki that doesn't match the rule. I didn't use it.
 
 ──────────────────────────────────────────────────────────
 
@@ -179,25 +180,25 @@ There were three places where the documentation didn't say enough.
 
 The first was interrupts on entry. The wiki says the first USER command starts
 with interrupts off. It doesn't say for the others, so I had them start with
-interrupts on. The problem is a game might clear its work RAM when a coin
-comes in, or rebuild a palette queue for its title, before it turns interrupts
-on itself. With interrupts already on, the vertical blank ran an empty queue
-through RAM and the watchdog reset the machine on every coin. Now every
+interrupts on. But a game might clear its work RAM when a coin comes in. Or it
+might rebuild a palette queue for its title before it turns interrupts on
+itself. With interrupts already on, the vertical blank ran an empty queue
+through RAM. Then the watchdog reset the machine on every coin. Now every
 command starts with them off.
 
 The second was the watchdog. If it goes more than about 8 frames without a
 kick, it resets the machine. The King of Fighters '96 and Blazing Star depend
-on that. On an MVS's first boot they write the backup RAM and then wait about
-18 frames with interrupts off, so the machine resets exactly once. A boot from
-that backup RAM never resets. So for those two games the reset has to actually
-happen.
+on that. On an MVS's first boot they write the backup RAM. Then they wait
+about 18 frames with interrupts off, so the machine resets exactly once. A
+boot from that backup RAM never resets. So for those two games the reset has
+to actually happen.
 
 The third was the memory card's sub number. The wiki says "byte or word". My
 first rule took the high byte if it wasn't zero. That read a game's leftover
 search mask as save number 1 and answered with an error. It's just the byte.
 
 Some of the gaps can't be filled in at all, so I had to pick something. Games
-only see the memory card through the system ROM's calls, so Durian has its own
+only see the memory card through the system ROM's calls. So Durian has its own
 layout for the 2 KiB card. I don't expect a card written by real hardware to
 read. The wiki doesn't give a layout for the system ROM's screens either, so
 those are Durian's own too.
@@ -211,15 +212,15 @@ all 317,500 of its own, including the bus transactions.
 
 Durian has nine self-checking test programs that run on the BIOS from inside
 the guest. They cover the boot, the video chip, the memory card and its
-screens, the calendar, the soft DIP switches and the raster timer. They're
-built with ngdevkit's compilers only. Its runtime and its open-source BIOS
-aren't linked or read. The programs have their own startup code, header and
-linker script.
+screens, and the calendar. They also cover the soft DIP switches and the
+raster timer. They're built with ngdevkit's compilers only. Its runtime and
+its open-source BIOS aren't linked or read. The programs have their own
+startup code, header and linker script.
 
 I also ran each commercial title for 5,400 frames on MVS with every BIOS call
-logged. Every call they make is implemented, and none of them falls through to
-an unhandled entry. The calls that no title makes each have a test program or
-a unit test.
+logged. Every call they make is implemented. None of them falls through to an
+unhandled entry. The calls that no title makes each have a test program or a
+unit test.
 
 For games, frame checkpoints only get pinned after the screenshots have been
 reviewed.
@@ -229,7 +230,7 @@ reviewed.
 ## Results
 
 Durian 1.0.0 came out on 2026-10-13. Six commercial titles get to gameplay on
-both MVS and AES, from power-on through Durian's own BIOS, and every pinned
+both MVS and AES, from power-on through Durian's own BIOS. Every pinned
 checkpoint matches:
 
 | Game | How far |
@@ -244,9 +245,9 @@ checkpoint matches:
 These are scripted runs and not full playthroughs.
 
 There are limits. Of the 307 sets in the set database, 95 are refused by
-design. Those are protected and encrypted cartridges, and each one would need
-a model of its own chip. A refused set gets named along with its hardware, and
-it never runs half-decrypted. Both systems also run on the MVS's clock, so an
+design. Those are protected and encrypted cartridges. Each one would need a
+model of its own chip. A refused set gets named along with its hardware, and
+it never runs half-decrypted. Both systems also run on the MVS's clock. So an
 AES game runs about 0.7% slow, and that includes the pitch.
 
 ──────────────────────────────────────────────────────────
@@ -254,8 +255,8 @@ AES game runs about 0.7% slow, and that includes the pitch.
 ## Source and downloads
 
 Every place where the documentation doesn't say something is written down in
-the repo as a choice, with what decided it. The accidents with off-limits
-sources are written down too, with what was done about them.
+the repo as a choice. Each one says what decided it. The accidents with
+off-limits sources are written down too, with what was done about them.
 
 Durian's source is at
 [github.com/0x000NULL/durian](https://github.com/0x000NULL/durian) and it's MIT
