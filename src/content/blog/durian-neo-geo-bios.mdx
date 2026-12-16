@@ -1,7 +1,7 @@
 ---
 id: "durian-neo-geo-bios"
 date: "12-15-2026"
-title: "A clean-room Neo Geo BIOS"
+title: "A Neo Geo BIOS written from scratch"
 description: "How Durian, my Neo Geo emulator, runs games without a BIOS file. The system ROM is rebuilt from documentation and the zoom table is generated and checked by CRC."
 author: "Ethan Aldrich"
 tags: ["emulation", "rust", "neo-geo", "reverse-engineering"]
@@ -48,10 +48,10 @@ ROM ends up calling the game from inside a call the game made to it.
 
 ──────────────────────────────────────────────────────────
 
-## Clean room
+## What it's written from
 
 The rules are written down in
-[docs/CLEAN-ROOM.md](https://github.com/0x000NULL/durian/blob/main/docs/CLEAN-ROOM.md).
+[docs/SOURCES.md](https://github.com/0x000NULL/durian/blob/main/docs/SOURCES.md).
 Durian is written from documentation. The main reference is the
 [NeoGeo Development Wiki](https://wiki.neogeodev.org/). The rest is the
 YM2610's application manual and datasheets, the Motorola 68000 and Zilog Z80
