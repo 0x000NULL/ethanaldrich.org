@@ -301,13 +301,25 @@ export const STATIONS: Station[] = [
     lineCodes: ["P"],
     grid: { gx: 15, gy: 6 },
     status: "operational",
-    terminus: true,
     hasBody: true,
     summary: "Distributed digital signage: Rust client, Node/TS server, 25+ displays.",
     dates: "2025 to Present",
     stack: ["Rust", "Node.js", "TypeScript", "WebSocket", "mpv"],
     links: [{ label: "github.com/0x000NULL", href: "https://github.com/0x000NULL" }],
     relatedPosts: ["montr-signage"],
+  },
+  {
+    code: "P-08",
+    name: "Fimil",
+    nameJa: "フィミル",
+    lineCodes: ["P"],
+    grid: { gx: 17, gy: 6 },
+    status: "operational",
+    terminus: true,
+    summary:
+      "Security scanning platform I built and ran on Kubernetes on DigitalOcean. It scanned 200+ of my repos and Malco's, running 13 scanners per repo and removing duplicate findings across them.",
+    dates: "2026",
+    stack: ["Python", "FastAPI", "Celery", "PostgreSQL", "Redis", "React", "Kubernetes", "Helm"],
   },
 
   // ───────────────────────── C — Career (red, express) ─────────────────────────
@@ -338,7 +350,7 @@ export const STATIONS: Station[] = [
       "Suricata",
       "Microsoft Defender",
       "Sentinel",
-      "Kubernetes",
+      "Docker",
       "SD-WAN",
       "Cisco IOS",
       "Terraform",
@@ -395,8 +407,8 @@ export const STATIONS: Station[] = [
     grid: { gx: 14, gy: 0 },
     status: "operational",
     summary:
-      "The distributed application stack that replaced paper across the company. It covers digital check-in/check-out at ~5,600 transactions a day, claims management, vehicle inspections and a rental workflow engine. It runs on DigitalOcean Kubernetes.",
-    stack: ["Node.js", "Express", "MongoDB", "Nginx", "Kubernetes"],
+      "The distributed application stack that replaced paper across the company. It covers digital check-in/check-out at ~5,600 transactions a day, claims management, vehicle inspections and a rental workflow engine. It runs in Docker on three DigitalOcean servers behind a load balancer, built with Terraform.",
+    stack: ["Node.js", "Express", "MongoDB", "Docker", "Caddy", "Terraform"],
   },
   {
     code: "C-07",
@@ -406,8 +418,8 @@ export const STATIONS: Station[] = [
     grid: { gx: 17, gy: 0 },
     status: "operational",
     summary:
-      "Maverik: a C#/.NET API wrapper over the mainframe rental platform's Bluezone HLLAPI interface. It improved operational efficiency by 85%.",
-    stack: ["C#", ".NET", "HLLAPI"],
+      "Maverik: an API over the mainframe rental platform's Bluezone HLLAPI interface. It saves $260,000 a year in labor.",
+    stack: ["Node.js", "C#", "HLLAPI"],
   },
   {
     code: "C-08",
@@ -502,7 +514,7 @@ export const STATIONS: Station[] = [
     status: "operational",
     hasBody: true,
     summary:
-      "Three tools for GTA VI: ViceHook (script hook, .asi loader and trainer for offline story mode), vicerpf (RPF9 archive tool) and a browser save editor. 5,000+ ViceHook and 2,500+ vicerpf downloads (December 2026).",
+      "Three tools for GTA VI: ViceHook (script hook, .asi loader and trainer for offline story mode), vicerpf (RPF9 archive tool) and a browser save editor. 25,000+ ViceHook and 7,500+ vicerpf downloads (December 2026).",
     stack: ["Rust", "Python", "MCP", "MinHook"],
     links: [
       {

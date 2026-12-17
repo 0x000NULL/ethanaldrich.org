@@ -23,7 +23,7 @@ describe("StationPanel", () => {
     const dialog = getByRole("dialog");
     expect(within(dialog).getByText("Malco / Budget")).toBeTruthy();
     expect(within(dialog).getByText(/In service/i)).toBeTruthy();
-    expect(within(dialog).getByText("Kubernetes")).toBeTruthy(); // stack chip
+    expect(within(dialog).getByText("Docker")).toBeTruthy(); // stack chip
     expect(getByText(/Résumé \(PDF\)/i)).toBeTruthy(); // link
   });
 

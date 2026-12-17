@@ -43,6 +43,12 @@ monitoring. Active Directory and Group Policy for all 314 users are mine too.
 That covers provisioning, access control and policy hardening. It also covers
 recurring Active Directory and Microsoft 365 security audits.
 
+I installed the camera and access control system too. It runs on Genetec,
+with UniFi cameras and 6 access-controlled doors.
+
+I train every user on the systems I roll out, from staff to the owners, and I
+train my assistant.
+
 Uptime has been 99.993% since 2023, on a $750K annual IT budget.
 
 ## Software
@@ -55,15 +61,16 @@ it. It replaced paper processes across the company:
 - digital vehicle inspections
 - a rental workflow automation engine
 
-It's built on Node.js, Express and MongoDB behind Nginx, with load balancing
-on DigitalOcean Kubernetes.
+It's built on Node.js, Express and MongoDB. The apps run in Docker on three
+DigitalOcean servers behind a load balancer. Terraform builds all of it, and
+Prometheus and Grafana watch it.
 
-Maverik (C#/.NET) is an API wrapper over the mainframe rental platform's
-Bluezone HLLAPI interface. It improved operational efficiency on those
-workflows by 85%. The internal Python tier runs FastAPI services, Celery and
-Redis job queues monitored with Flower, and SQLAlchemy/Alembic migrations.
-Cloud infrastructure is managed as code in Terraform. CI/CD runs on six
-self-hosted GitHub Actions runners in two organizations.
+Maverik is an API over the mainframe rental platform's Bluezone HLLAPI
+interface. It saves $260,000 a year in labor. The first version was C#. The
+current one is JavaScript, and it's faster. The internal Python tier runs
+FastAPI services, Celery and Redis job queues monitored with Flower, and
+SQLAlchemy/Alembic migrations. Every repo uses the same shared GitHub Actions,
+with least-privilege tokens, pinned actions and AI code review on each PR.
 
 Most recently I built internal Model Context Protocol servers. They put the
 rental, fleet-reporting and rate-management SQL Server databases behind a

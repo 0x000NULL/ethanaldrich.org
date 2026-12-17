@@ -30,7 +30,6 @@ npm run dev      # http://localhost:3000
 | `npm run test:coverage` | Coverage report (90% gate) |
 | `npm run test:e2e` | Playwright E2E |
 | `npm run typecheck` | `tsc --noEmit` |
-| `npm run build:resume` | Regenerate `public/resume.pdf` from `resume/resume.html` |
 
 ## How it works
 

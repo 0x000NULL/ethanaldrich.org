@@ -45,7 +45,7 @@ describe("buildStationJsonLd", () => {
 
   it("carries the stack as keywords when there is one", () => {
     expect(buildStationJsonLd(getStation("C-01")!).keywords).toContain(
-      "Kubernetes"
+      "Docker"
     );
   });
 

@@ -35,7 +35,7 @@ describe("StationIndex", () => {
 
   it("says up front what Ethan is looking for", () => {
     const { getByText } = render(<StationIndex />);
-    expect(getByText(/open to security leadership roles/i)).toBeTruthy();
+    expect(getByText(/open to security, infrastructure and software roles/i)).toBeTruthy();
   });
 
   it("frames a line (changes the transform) when clicked", () => {

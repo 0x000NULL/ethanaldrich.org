@@ -14,7 +14,7 @@ export const PROFILE = {
   role: "Chief Technology Officer",
   location: "Las Vegas, NV",
   /** What Ethan is looking for, shown first on the identity card. */
-  pitch: "Open to security leadership roles: Las Vegas, remote or relocation.",
+  pitch: "Open to security, infrastructure and software roles: Las Vegas, remote or relocation.",
   /** Plain-English, metaphor-free. This is the fallback for anyone who does not
    *  read the subway map as a subway map. */
   blurb:
