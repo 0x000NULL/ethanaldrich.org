@@ -87,7 +87,8 @@ export function getBlogPost(slug: string): BlogPost | null {
 
   const fileContents = fs.readFileSync(filePath, "utf8");
   const { data, content } = matter(fileContents);
-  const meta = mapFrontmatter(slug, data, content);
+  // The sanitized slug, so a stray "/blog/foo)." still canonicalizes to /blog/foo.
+  const meta = mapFrontmatter(sanitizedSlug, data, content);
 
   // Excluding drafts from the index and sitemap is not enough on its own:
   // /blog/[slug] is a dynamic route, so Next renders any slug not in

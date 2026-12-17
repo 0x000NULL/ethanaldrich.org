@@ -241,6 +241,19 @@ MD Content`);
       expect(post?.title).toBe("MD Post");
     });
 
+    it("should return the clean slug when the URL has trailing punctuation", () => {
+      vi.mocked(fs.existsSync).mockReturnValue(true);
+      vi.mocked(fs.readFileSync).mockReturnValue(`---
+title: Test
+date: 02-28-2026
+---
+Body`);
+
+      const post = getBlogPost("test-post).");
+
+      expect(post?.slug).toBe("test-post");
+    });
+
     it("should include trimmed content", () => {
       vi.mocked(fs.existsSync).mockReturnValue(true);
       vi.mocked(fs.readFileSync).mockReturnValue(`---
